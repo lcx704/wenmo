@@ -34,7 +34,12 @@ async function run() {
   win = new BrowserWindow({ width: 1240, height: 820, show: false, webPreferences: {
     preload: path.join(__dirname, 'src', 'main', 'preload.js'), contextIsolation: true, nodeIntegration: false } });
   await win.loadFile(path.join(__dirname, 'src', 'renderer', 'index.html'));
-  await wait(1000); await snap('01_素材库');
+  await win.webContents.insertCSS('*{animation:none!important;transition:none!important;opacity:1!important}');
+  await wait(700); await snap('00_首页');
+
+  // 素材库
+  await win.webContents.executeJavaScript("state.currentView='library'; switchView('library')").catch(() => {});
+  await wait(500); await snap('01_素材库');
 
   // 描写替换
   await win.webContents.executeJavaScript("window.__switchView ? window.__switchView('replace') : (state.currentView='replace', switchView('replace'))").catch(async () => {

@@ -1,5 +1,5 @@
 /**
- * main.js —— Electron 主进程入口（文墨资库）
+ * main.js —— Electron 主进程入口（文墨灵泉）
  * 迭代：v0.1.0 素材库；v1.0.0 描写替换+联网整理；v2.2.0 拆书+思维导图。
  */
 const { app, BrowserWindow, ipcMain } = require('electron');
@@ -14,7 +14,7 @@ let mainWindow = null;
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1240, height: 820, minWidth: 1000, minHeight: 640,
-    title: '文墨资库', backgroundColor: '#F7F4EC',
+    title: '文墨灵泉', backgroundColor: '#F7F4EC',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true, nodeIntegration: false,

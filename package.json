@@ -1,7 +1,7 @@
 {
   "name": "writing-companion",
   "version": "2.2.0",
-  "description": "文墨资库 - 面向写作人的素材资料库、描写替换、联网整理与拆书分析桌面应用",
+  "description": "文墨灵泉 - 面向写作人的素材资料库、描写替换、联网整理与拆书分析桌面应用",
   "main": "src/main/main.js",
   "author": "Independent work",
   "license": "MIT",
@@ -18,10 +18,11 @@
   },
   "build": {
     "appId": "com.student.writingcompanion",
-    "productName": "文墨资库",
+    "productName": "文墨灵泉",
     "directories": { "output": "dist" },
     "files": ["src/**/*", "node_modules/sql.js/**/*", "package.json"],
     "win": {
+      "signAndEditExecutable": false,
       "target": [{ "target": "nsis", "arch": ["x64"] }]
     },
     "nsis": {

@@ -1,5 +1,5 @@
 /**
- * app.js —— 渲染进程主逻辑（文墨资库）
+ * app.js —— 渲染进程主逻辑（文墨灵泉）
  * 四模块：素材库 / 描写替换 / 联网搜资料 / 拆书分析。
  * 渲染层不直接访问数据库，全部经 window.api（preload）。
  */
@@ -29,7 +29,7 @@ $('#modalCancel').onclick = () => { $('#modalMask').classList.remove('show'); mo
 $('#modalOk').onclick = async () => { $('#modalMask').classList.remove('show'); const cb = modalCb; modalCb = null; if (cb) await cb(); };
 
 const TITLES = {
-  library: ['素材库', '分类检索你的写作资料'], matedit: ['素材详情', '编辑一条写作素材'],
+  home: ['首页', ''], library: ['素材库', '分类检索你的写作资料'], matedit: ['素材详情', '编辑一条写作素材'],
   replace: ['描写替换', '把平淡的句子写得生动'], search: ['联网搜资料', '搜索并 AI 整理成资料卡入库'],
   books: ['拆书分析', '看懂一本书是怎么写的'], bookdetail: ['拆书结果', '写作思路 · 世界观 · 副本 · 思维导图'],
   settings: ['设置', 'AI / 搜索接口与演示数据'],
@@ -37,23 +37,48 @@ const TITLES = {
 function switchView(v) {
   $$('.view').forEach(x => x.classList.remove('active'));
   const t = document.getElementById('view-' + v); if (t) t.classList.add('active');
-  $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === v));
-  const [a, b] = TITLES[v] || ['', '']; $('#pageTitle').innerHTML = `${a} <small>${b}</small>`;
-  renderTop();
+  $$('#topNav .nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === v));
   if (v === 'library') renderLibrary();
   if (v === 'replace') renderFavs();
   if (v === 'books') renderBookList();
   if (v === 'settings') loadCfg();
+  if (v === 'home') renderBookWall();
 }
-function renderTop() {
-  const box = $('#topActions'); box.innerHTML = '';
-  if (state.currentView === 'library') {
-    const b = document.createElement('button'); b.className = 'btn btn-primary'; b.textContent = '＋ 新增素材';
-    b.onclick = () => openMatEdit(null); box.appendChild(b);
-  }
+$$('#topNav .nav-item, .settings-link, .brand').forEach(n => n.onclick = () => { state.currentView = n.dataset.view; switchView(n.dataset.view); });
+state.currentView = 'home';
+
+/* ---------- 首页：八本书交错书脊 ---------- */
+const FEATURED_BOOKS = [
+  { title: '红楼梦', author: '曹雪芹', genre: '古典世情', cls: 'bc-1', note: '一个大家族的兴衰，写尽人情与秩序。' },
+  { title: '活着', author: '余华', genre: '当代文学', cls: 'bc-2', note: '以最平的笔，写最重的命运。' },
+  { title: '围城', author: '钱钟书', genre: '现代讽刺', cls: 'bc-3', note: '机智的比喻下，是人生的进退两难。' },
+  { title: '平凡的世界', author: '路遥', genre: '现实主义', cls: 'bc-4', note: '普通人的奋斗，如何撑起时代。' },
+  { title: '天官赐福', author: '墨香铜臭', genre: '仙侠', cls: 'bc-5', note: '神武大街的设定与宿命结构。' },
+  { title: '魔道祖师', author: '墨香铜臭', genre: '仙侠', cls: 'bc-6', note: '双线叙事与正邪辨识的世界观。' },
+  { title: '将进酒', author: '唐酒卿', genre: '古风权谋', cls: 'bc-7', note: '朝堂博弈与人物群像的铺陈。' },
+  { title: '城南旧事', author: '林海音', genre: '童年叙事', cls: 'bc-8', note: '用孩子的眼睛，写出成长的告别。' },
+];
+function renderBookWall() {
+  const wall = $('#bookWall');
+  if (wall.dataset.ready) return;
+  wall.innerHTML = FEATURED_BOOKS.map((b, i) => `<div class="book-card ${b.cls}" data-book="${i}" title="${esc(b.note)}">
+    <span class="book-idx">${String(i + 1).padStart(2, '0')}</span>
+    <span class="book-tag">${esc(b.genre)}</span>
+    <div class="book-title">${esc(b.title)}</div>
+    <div class="book-author">${esc(b.author)}</div>
+    <div class="book-deco">${esc(b.title[0])}</div>
+  </div>`).join('');
+  wall.dataset.ready = '1';
+  $$('#bookWall .book-card').forEach(c => c.onclick = () => quickDeconstruct(FEATURED_BOOKS[Number(c.dataset.book)]));
 }
-$$('.nav-item').forEach(n => n.onclick = () => { state.currentView = n.dataset.view; switchView(n.dataset.view); });
-state.currentView = 'library';
+async function quickDeconstruct(book) {
+  $('#bkTitle').value = book.title; $('#bkAuthor').value = book.author; $('#bkNote').value = book.note;
+  state.currentView = 'books'; switchView('books');
+  $('#bkDeconstructBtn').click();
+}
+$('#heroStartBtn').onclick = () => { state.currentView = 'books'; switchView('books'); };
+$('#globalSearchBtn').onclick = () => { state.currentView = 'search'; switchView('search'); };
+$('#matAddBtn').onclick = () => openMatEdit(null);
 
 /* ---------- 素材库 ---------- */
 async function loadMaterials() {
@@ -108,14 +133,13 @@ async function openMatEdit(id) {
   if (!id) {
     $('#matId').value = ''; $('#matTitle').value = ''; $('#matTags').value = '';
     $('#matContent').value = ''; $('#matSource').value = ''; $('#matCategory').value = '神话传说';
-    $('#matEditTitle').textContent = '新增素材'; return;
+    return;
   }
   const r = await window.api.matList('全部', '');
   const m = r.data.find(x => x.id === id); if (!m) return;
   $('#matId').value = m.id; $('#matTitle').value = m.title; $('#matCategory').value = m.category;
   let tags = []; try { tags = JSON.parse(m.tags || '[]'); } catch (e) {}
   $('#matTags').value = tags.join(','); $('#matContent').value = m.content; $('#matSource').value = m.source;
-  $('#matEditTitle').textContent = '编辑素材';
 }
 $('#matSaveBtn').onclick = async () => {
   const p = { title: $('#matTitle').value.trim() || '未命名素材', category: $('#matCategory').value,
@@ -319,6 +343,7 @@ $('#seedBtn').onclick = async () => {
 
 /* ---------- 初始化 ---------- */
 (async function init() {
+  renderBookWall();
   await loadMaterials();
   await renderFavs();
   await renderBookList();
