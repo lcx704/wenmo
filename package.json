@@ -1,0 +1,35 @@
+{
+  "name": "writing-companion",
+  "version": "2.2.0",
+  "description": "文墨资库 - 面向写作人的素材资料库、描写替换、联网整理与拆书分析桌面应用",
+  "main": "src/main/main.js",
+  "author": "Independent work",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64"
+  },
+  "dependencies": {
+    "sql.js": "^1.10.3"
+  },
+  "devDependencies": {
+    "electron": "^28.3.3",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.student.writingcompanion",
+    "productName": "文墨资库",
+    "directories": { "output": "dist" },
+    "files": ["src/**/*", "node_modules/sql.js/**/*", "package.json"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "language": "2052"
+    }
+  }
+}

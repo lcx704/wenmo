@@ -1,0 +1,326 @@
+/**
+ * app.js —— 渲染进程主逻辑（文墨资库）
+ * 四模块：素材库 / 描写替换 / 联网搜资料 / 拆书分析。
+ * 渲染层不直接访问数据库，全部经 window.api（preload）。
+ */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+const state = { cat: '全部', kw: '', materials: [], cats: [] };
+
+const CAT_COLORS = { '神话传说': '#7B4FA8', '民俗风情': '#C0392B', '江湖宗门': '#2C6E63',
+  '历史制度': '#8A6116', '异能设定': '#1B6E9C', '描写素材': '#B5476B', '其他': '#6C757D' };
+
+/* ---------- 通用 ---------- */
+let toastTimer;
+function toast(msg, type = 'ok') {
+  $$('.toast').forEach(t => t.remove());
+  const el = document.createElement('div');
+  el.className = `toast ${type}`; el.textContent = (type === 'ok' ? '✓ ' : '⚠ ') + msg;
+  document.body.appendChild(el);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.remove(), 2600);
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+let modalCb = null;
+function confirmBox(title, body, cb) {
+  $('#modalTitle').textContent = title; $('#modalBody').textContent = body;
+  modalCb = cb; $('#modalMask').classList.add('show');
+}
+$('#modalCancel').onclick = () => { $('#modalMask').classList.remove('show'); modalCb = null; };
+$('#modalOk').onclick = async () => { $('#modalMask').classList.remove('show'); const cb = modalCb; modalCb = null; if (cb) await cb(); };
+
+const TITLES = {
+  library: ['素材库', '分类检索你的写作资料'], matedit: ['素材详情', '编辑一条写作素材'],
+  replace: ['描写替换', '把平淡的句子写得生动'], search: ['联网搜资料', '搜索并 AI 整理成资料卡入库'],
+  books: ['拆书分析', '看懂一本书是怎么写的'], bookdetail: ['拆书结果', '写作思路 · 世界观 · 副本 · 思维导图'],
+  settings: ['设置', 'AI / 搜索接口与演示数据'],
+};
+function switchView(v) {
+  $$('.view').forEach(x => x.classList.remove('active'));
+  const t = document.getElementById('view-' + v); if (t) t.classList.add('active');
+  $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === v));
+  const [a, b] = TITLES[v] || ['', '']; $('#pageTitle').innerHTML = `${a} <small>${b}</small>`;
+  renderTop();
+  if (v === 'library') renderLibrary();
+  if (v === 'replace') renderFavs();
+  if (v === 'books') renderBookList();
+  if (v === 'settings') loadCfg();
+}
+function renderTop() {
+  const box = $('#topActions'); box.innerHTML = '';
+  if (state.currentView === 'library') {
+    const b = document.createElement('button'); b.className = 'btn btn-primary'; b.textContent = '＋ 新增素材';
+    b.onclick = () => openMatEdit(null); box.appendChild(b);
+  }
+}
+$$('.nav-item').forEach(n => n.onclick = () => { state.currentView = n.dataset.view; switchView(n.dataset.view); });
+state.currentView = 'library';
+
+/* ---------- 素材库 ---------- */
+async function loadMaterials() {
+  const [r, c] = await Promise.all([window.api.matList('全部', ''), window.api.matCats()]);
+  if (r.ok) state.materials = r.data;
+  if (c.ok) state.cats = c.data;
+  renderChips(); renderLibrary();
+}
+function renderChips() {
+  const cats = ['全部', ...state.cats.map(x => x.category)];
+  $('#catChips').innerHTML = cats.map(cat => {
+    const n = cat === '全部' ? state.materials.length : (state.cats.find(x => x.category === cat)?.n || 0);
+    return `<button class="chip ${state.cat === cat ? 'active' : ''}" data-cat="${esc(cat)}">${esc(cat)}<span class="n">${n}</span></button>`;
+  }).join('');
+  $$('.chip').forEach(ch => ch.onclick = async () => {
+    state.cat = ch.dataset.cat;
+    const r = await window.api.matList(state.cat, state.kw);
+    if (r.ok) state.materials = r.data;
+    renderChips(); renderLibrary();
+  });
+}
+function renderLibrary() {
+  $('#matStat').textContent = `共 ${state.materials.length} 条素材`;
+  const box = $('#matList');
+  if (!state.materials.length) {
+    box.innerHTML = `<div class="empty"><div class="icon">📚</div><h3>还没有素材</h3>
+      <p>去「联网搜资料」搜一条并整理入库，或在设置里载入 12 条内置素材，也可以点右上角手动新增。</p></div>`;
+    return;
+  }
+  box.innerHTML = `<div class="grid">${state.materials.map(m => {
+    let tags = []; try { tags = JSON.parse(m.tags || '[]'); } catch (e) {}
+    return `<div class="card mcard" data-id="${m.id}" style="border-top-color:${CAT_COLORS[m.category] || '#2C6E63'}">
+      <h3>${esc(m.title)}</h3>
+      <div class="meta"><span class="tag" style="background:${CAT_COLORS[m.category] || '#2C6E63'}">${esc(m.category)}</span><span>${esc(m.source || '')}</span></div>
+      <div class="desc">${esc(m.content)}</div>
+      <div class="foot">${tags.slice(0, 4).map(t => `<span class="kw">#${esc(t)}</span>`).join('')}</div>
+    </div>`;
+  }).join('')}</div>`;
+  $$('.mcard').forEach(c => c.onclick = () => openMatEdit(Number(c.dataset.id)));
+}
+let searchTimer;
+$('#matSearch').oninput = async (e) => {
+  state.kw = e.target.value; clearTimeout(searchTimer);
+  searchTimer = setTimeout(async () => {
+    const r = await window.api.matList(state.cat, state.kw);
+    if (r.ok) { state.materials = r.data; renderLibrary(); }
+  }, 200);
+};
+async function openMatEdit(id) {
+  state.currentView = 'matedit'; switchView('matedit');
+  $('#matDeleteBtn').style.display = id ? '' : 'none';
+  if (!id) {
+    $('#matId').value = ''; $('#matTitle').value = ''; $('#matTags').value = '';
+    $('#matContent').value = ''; $('#matSource').value = ''; $('#matCategory').value = '神话传说';
+    $('#matEditTitle').textContent = '新增素材'; return;
+  }
+  const r = await window.api.matList('全部', '');
+  const m = r.data.find(x => x.id === id); if (!m) return;
+  $('#matId').value = m.id; $('#matTitle').value = m.title; $('#matCategory').value = m.category;
+  let tags = []; try { tags = JSON.parse(m.tags || '[]'); } catch (e) {}
+  $('#matTags').value = tags.join(','); $('#matContent').value = m.content; $('#matSource').value = m.source;
+  $('#matEditTitle').textContent = '编辑素材';
+}
+$('#matSaveBtn').onclick = async () => {
+  const p = { title: $('#matTitle').value.trim() || '未命名素材', category: $('#matCategory').value,
+    tags: $('#matTags').value.split(/[,，]/).map(s => s.trim()).filter(Boolean),
+    content: $('#matContent').value, source: $('#matSource').value.trim() };
+  const id = Number($('#matId').value);
+  const r = id ? await window.api.matUpdate(id, p) : await window.api.matCreate(p);
+  if (!r.ok) return toast(r.error, 'err');
+  toast(id ? '已保存修改' : '素材已添加'); await loadMaterials();
+  state.currentView = 'library'; switchView('library');
+};
+$('#matBackBtn').onclick = () => { state.currentView = 'library'; switchView('library'); };
+$('#matDeleteBtn').onclick = () => {
+  const id = Number($('#matId').value); if (!id) return;
+  confirmBox('删除素材', '确定删除这条素材吗？不可恢复。', async () => {
+    const r = await window.api.matDelete(id); if (!r.ok) return toast(r.error, 'err');
+    toast('已删除'); await loadMaterials(); state.currentView = 'library'; switchView('library');
+  });
+};
+
+/* ---------- 描写替换 ---------- */
+async function renderFavs() {
+  const r = await window.api.repList(); if (!r.ok) return;
+  const box = $('#repFavList');
+  if (!r.data.length) { box.innerHTML = '<div class="hint">还没有收藏。生成替换后点"收藏"保存到这里。</div>'; return; }
+  box.innerHTML = r.data.slice(0, 12).map(x => `<div class="result-item" style="margin-bottom:8px">
+    <div class="style-tag">${esc(x.style)} · 原句「${esc(x.original)}」</div>
+    <div class="text">${esc(x.result)}</div>
+    <button class="btn btn-danger btn-sm" data-del="${x.id}">删除</button></div>`).join('');
+  $$('#repFavList [data-del]').forEach(b => b.onclick = async () => {
+    const rr = await window.api.repDelete(Number(b.dataset.del));
+    if (rr.ok) { toast('已删除'); renderFavs(); }
+  });
+}
+$('#repGenBtn').onclick = async () => {
+  const original = $('#repOriginal').value.trim();
+  if (!original) return toast('请先输入要替换的词句', 'err');
+  const style = $('#repStyle').value;
+  const btn = $('#repGenBtn'), box = $('#repResult');
+  btn.disabled = true; btn.textContent = '生成中…';
+  box.innerHTML = '<div class="status loading"><span class="spinner"></span><span>AI 正在构思多种写法…</span></div>';
+  const r = await window.api.repGen(original, style);
+  btn.disabled = false; btn.textContent = '✨ 生成替换描写';
+  if (!r.ok) { box.innerHTML = `<div class="status error">⚠ ${esc(r.error)}<br>输入已保留，可检查设置后重试。</div>`; return toast(r.error, 'err'); }
+  const demoTag = r.data.some(x => x.demo) ? '<div class="hint" style="margin-bottom:10px">⚠ 演示数据（未配置 AI Key）</div>' : '';
+  box.innerHTML = demoTag + `<div class="result-list">${r.data.map((x, i) => `<div class="result-item">
+    <div class="style-tag">${esc(x.style)}</div>
+    <div class="text">${esc(x.text)}</div>
+    <div class="note">${esc(x.note || '')}</div>
+    <button class="btn btn-ghost btn-sm" data-fav="${i}" style="margin-top:9px">⭐ 收藏入库</button>
+  </div>`).join('')}</div>`;
+  $$('#repResult [data-fav]').forEach(b => b.onclick = async () => {
+    const x = r.data[Number(b.dataset.fav)];
+    const rr = await window.api.repSave({ original, style: x.style, result: x.text, note: x.note });
+    if (rr.ok) { toast('已收藏'); renderFavs(); } else toast(rr.error, 'err');
+  });
+};
+
+/* ---------- 联网搜资料 ---------- */
+$('#webSearchBtn').onclick = async () => {
+  const q = $('#webQuery').value.trim(); if (!q) return toast('请输入搜索关键词', 'err');
+  const btn = $('#webSearchBtn'), box = $('#webResult');
+  btn.disabled = true; btn.textContent = '搜索中…';
+  box.innerHTML = '<div class="status loading"><span class="spinner"></span><span>正在联网检索…</span></div>';
+  const r = await window.api.webSearch(q);
+  btn.disabled = false; btn.textContent = '🌐 搜索';
+  if (!r.ok) { box.innerHTML = `<div class="status error">⚠ ${esc(r.error)}</div>`; return toast(r.error, 'err'); }
+  const demoTag = r.data.demo ? '<div class="hint" style="margin-bottom:10px">⚠ 内置语料演示（未配置搜索 Key）</div>' : '';
+  box.innerHTML = demoTag + `<div class="card panel"><h2><span class="dot"></span>检索结果</h2>
+    <div class="result-list">${r.data.results.map((x, i) => `<div class="result-item">
+      <div style="font-weight:600;margin-bottom:5px">${i + 1}. ${esc(x.title)}</div>
+      <div class="note">${esc(x.content)}</div></div>`).join('')}</div>
+    <button class="btn btn-cinnabar" id="organizeBtn" style="margin-top:14px">🧩 AI 整理成资料卡入库</button>
+    <span class="hint" id="orgStatus"></span></div>`;
+  $('#organizeBtn').onclick = async () => {
+    const b = $('#organizeBtn'), st = $('#orgStatus');
+    b.disabled = true; b.textContent = '整理中…'; st.textContent = 'AI 正在整理要点…';
+    const o = await window.api.organize(q, r.data);
+    b.disabled = false; b.textContent = '🧩 AI 整理成资料卡入库';
+    if (!o.ok) { st.textContent = o.error; return toast(o.error, 'err'); }
+    const card = o.data;
+    const sv = await window.api.matCreate({ title: card.title, category: card.category, tags: card.tags, content:
+      card.summary + '\n\n要点：\n' + (card.points || []).map(p => '· ' + p).join('\n') + '\n\n写作用法：' + (card.usage || ''), source: card.demo ? 'AI 整理（演示数据）' : 'AI 整理' });
+    if (sv.ok) { st.textContent = '已入库，去素材库查看'; toast('资料卡已入库'); await loadMaterials(); }
+    else toast(sv.error, 'err');
+  };
+};
+
+/* ---------- 拆书 ---------- */
+async function renderBookList() {
+  const r = await window.api.bookList(); if (!r.ok) return;
+  const box = $('#bookList');
+  if (!r.data.length) { box.innerHTML = '<div class="hint">还没有拆书卡。左边填一本书，AI 会帮你拆解。</div>'; return; }
+  box.innerHTML = r.data.map(b => `<div class="result-item" style="margin-bottom:9px">
+    <div style="font-weight:600">📖 ${esc(b.title)} <span class="hint">${esc(b.author || '')}</span></div>
+    <div class="note">主题：${esc(b.theme || '—')}</div>
+    <div style="margin-top:8px"><button class="btn btn-ghost btn-sm" data-open="${b.id}">查看</button>
+    <button class="btn btn-danger btn-sm" data-del="${b.id}">删除</button></div></div>`).join('');
+  $$('#bookList [data-open]').forEach(b => b.onclick = () => openBook(Number(b.dataset.open)));
+  $$('#bookList [data-del]').forEach(b => b.onclick = () => confirmBox('删除拆书卡', '确定删除？', async () => {
+    const rr = await window.api.bookDelete(Number(b.dataset.del));
+    if (rr.ok) { toast('已删除'); renderBookList(); }
+  }));
+}
+$('#bkDeconstructBtn').onclick = async () => {
+  const title = $('#bkTitle').value.trim(); if (!title) return toast('请填写书名', 'err');
+  const author = $('#bkAuthor').value.trim(), note = $('#bkNote').value;
+  const btn = $('#bkDeconstructBtn'); btn.disabled = true; btn.textContent = 'AI 拆解中…';
+  const box = $('#bookDetail');
+  box.innerHTML = `<div class="card panel"><div class="status loading"><span class="spinner"></span><span>AI 正在分析写作思路、世界观与副本结构，请稍候…</span></div></div>`;
+  state.currentView = 'bookdetail'; switchView('bookdetail');
+  const r = await window.api.deconstruct(title, author, note);
+  btn.disabled = false; btn.textContent = '📖 开始拆解';
+  if (!r.ok) { box.innerHTML = `<div class="card panel"><div class="status error">⚠ ${esc(r.error)}<br>输入已保留，可检查设置后重试。
+    <button class="btn btn-ghost btn-sm" id="bkBack">返回</button></div></div>`; $('#bkBack').onclick = () => { state.currentView = 'books'; switchView('books'); }; return; }
+  const d = r.data;
+  const demoTag = d.demo ? '<div class="hint" style="margin-bottom:12px">⚠ 演示数据（未配置 AI Key）</div>' : '';
+  box.innerHTML = `<div class="card article">${demoTag}
+    <h2>📌 全书主题</h2><p>${esc(d.theme)}</p>
+    <h2>✍️ 写作思路</h2>${(d.writingIdeas || []).map(x => `<p>· ${esc(x)}</p>`).join('')}
+    <h2>🌍 世界观为何这样设定</h2><p>${esc(d.worldview)}</p>
+    <h2>📂 副本 / 分卷拆解（点击展开）</h2>
+    ${(d.arcs || []).map((a, i) => `<div class="arc-card"><div class="arc-head" data-arc="${i}"><span>${esc(a.name)}</span><span>▾</span></div>
+      <div class="arc-body"><div class="arc-row"><b>讲了什么：</b>${esc(a.summary)}</div>
+      <div class="arc-row"><b>表达的意思：</b>${esc(a.meaning)}</div>
+      <div class="arc-row"><b>与主题的关系：</b>${esc(a.themeRelation)}</div></div></div>`).join('')}
+    <h2>🗺️ 全书思维导图</h2><div class="mindmap">${mindmapHTML(d.mindmap, 0)}</div>
+    <div style="margin-top:20px;display:flex;gap:9px">
+      <button class="btn btn-primary" id="bkSave">💾 存入我的拆书卡</button>
+      <button class="btn btn-ghost" id="bkBack2">返回</button></div>
+  </div>`;
+  $$('#bookDetail [data-arc]').forEach(h => h.onclick = () => h.parentElement.classList.toggle('open'));
+  $('#bkBack2').onclick = () => { state.currentView = 'books'; switchView('books'); };
+  $('#bkSave').onclick = async () => {
+    const sv = await window.api.bookSave({ title, author, genre: '', writingIdeas: d.writingIdeas,
+      worldview: d.worldview, arcs: d.arcs, theme: d.theme, mindmap: d.mindmap });
+    if (sv.ok) { toast('拆书卡已保存'); renderBookList(); state.currentView = 'books'; switchView('books'); }
+    else toast(sv.error, 'err');
+  };
+};
+function mindmapHTML(node, depth) {
+  if (!node) return '';
+  const children = (node.children || []).map(c => mindmapHTML(c, depth + 1)).join('');
+  return `<div class="mm-node" data-depth="${depth}"><div class="mm-label">${esc(node.name || '未命名')}</div>${children ? `<div class="mm-children">${children}</div>` : ''}</div>`;
+}
+async function openBook(id) {
+  const r = await window.api.bookGet(id); if (!r.ok) return toast(r.error, 'err');
+  const b = r.data;
+  let ideas = [], arcs = [], mindmap = {};
+  try { ideas = JSON.parse(b.writing_ideas || '[]'); } catch (e) {}
+  try { arcs = JSON.parse(b.arcs || '[]'); } catch (e) {}
+  try { mindmap = JSON.parse(b.mindmap || '{}'); } catch (e) {}
+  const box = $('#bookDetail');
+  box.innerHTML = `<div class="card article">
+    <h2>📌 全书主题</h2><p>${esc(b.theme)}</p>
+    <h2>✍️ 写作思路</h2>${ideas.map(x => `<p>· ${esc(x)}</p>`).join('')}
+    <h2>🌍 世界观为何这样设定</h2><p>${esc(b.worldview)}</p>
+    <h2>📂 副本 / 分卷拆解（点击展开）</h2>
+    ${arcs.map((a, i) => `<div class="arc-card"><div class="arc-head" data-arc="${i}"><span>${esc(a.name)}</span><span>▾</span></div>
+      <div class="arc-body"><div class="arc-row"><b>讲了什么：</b>${esc(a.summary)}</div>
+      <div class="arc-row"><b>表达的意思：</b>${esc(a.meaning)}</div>
+      <div class="arc-row"><b>与主题的关系：</b>${esc(a.themeRelation)}</div></div></div>`).join('')}
+    <h2>🗺️ 全书思维导图</h2><div class="mindmap">${mindmapHTML(mindmap, 0)}</div>
+    <div style="margin-top:20px"><button class="btn btn-ghost" id="bkBack3">返回</button></div></div>`;
+  $$('#bookDetail [data-arc]').forEach(h => h.onclick = () => h.parentElement.classList.toggle('open'));
+  $('#bkBack3').onclick = () => { state.currentView = 'books'; switchView('books'); };
+  state.currentView = 'bookdetail'; switchView('bookdetail');
+}
+
+/* ---------- 设置 ---------- */
+async function loadCfg() {
+  const r = await window.api.getCfg(); if (!r.ok) return;
+  const c = r.data;
+  $('#cfgAIEndpoint').value = c.aiEndpoint || ''; $('#cfgAIKey').value = c.aiKey || '';
+  $('#cfgModel').value = c.model || ''; $('#cfgSearchEndpoint').value = c.searchEndpoint || '';
+  $('#cfgSearchKey').value = c.searchKey || '';
+  $('#cfgDemoSwitch').classList.toggle('on', !!c.demoMode);
+  $('#cfgStatus').textContent = c.aiKey ? '已配置 AI Key' : '未配置 Key（演示模式可用）';
+}
+$('#cfgDemoSwitch').onclick = () => $('#cfgDemoSwitch').classList.toggle('on');
+$('#cfgSaveBtn').onclick = async () => {
+  const p = { aiEndpoint: $('#cfgAIEndpoint').value.trim() || 'https://api.deepseek.com/v1',
+    aiKey: $('#cfgAIKey').value.trim(), model: $('#cfgModel').value.trim() || 'deepseek-chat',
+    searchEndpoint: $('#cfgSearchEndpoint').value.trim() || 'https://api.tavily.com/search',
+    searchKey: $('#cfgSearchKey').value.trim(), demoMode: $('#cfgDemoSwitch').classList.contains('on') };
+  const r = await window.api.saveCfg(p); toast(r.ok ? '设置已保存到本机' : r.error, r.ok ? 'ok' : 'err'); loadCfg();
+};
+$('#cfgTestAIBtn').onclick = async () => {
+  $('#cfgStatus').textContent = '测试中…'; const r = await window.api.testAI();
+  if (!r.ok) return toast(r.error, 'err'); $('#cfgStatus').textContent = r.data.message; toast(r.data.message, r.data.ok ? 'ok' : 'err');
+};
+$('#cfgTestSearchBtn').onclick = async () => {
+  $('#cfgStatus').textContent = '测试中…'; const r = await window.api.testSearch();
+  if (!r.ok) return toast(r.error, 'err'); $('#cfgStatus').textContent = r.data.message; toast(r.data.message, r.data.ok ? 'ok' : 'err');
+};
+$('#seedBtn').onclick = async () => {
+  const r = await window.api.seedLoad(); if (!r.ok) return toast(r.error, 'err');
+  toast(r.data.count ? `已载入 ${r.data.count} 条素材` : '素材已存在，无需重复载入');
+  await loadMaterials();
+};
+
+/* ---------- 初始化 ---------- */
+(async function init() {
+  await loadMaterials();
+  await renderFavs();
+  await renderBookList();
+  await loadCfg();
+})();
