@@ -256,21 +256,7 @@ $('#bkDeconstructBtn').onclick = async () => {
   if (!r.ok) { box.innerHTML = `<div class="card panel"><div class="status error">⚠ ${esc(r.error)}<br>输入已保留，可检查设置后重试。
     <button class="btn btn-ghost btn-sm" id="bkBack">返回</button></div></div>`; $('#bkBack').onclick = () => { state.currentView = 'books'; switchView('books'); }; return; }
   const d = r.data;
-  const demoTag = d.demo ? '<div class="hint" style="margin-bottom:12px">⚠ 演示数据（未配置 AI Key）</div>' : '';
-  box.innerHTML = `<div class="card article">${demoTag}
-    <h2>📌 全书主题</h2><p>${esc(d.theme)}</p>
-    <h2>✍️ 写作思路</h2>${(d.writingIdeas || []).map(x => `<p>· ${esc(x)}</p>`).join('')}
-    <h2>🌍 世界观为何这样设定</h2><p>${esc(d.worldview)}</p>
-    <h2>📂 副本 / 分卷拆解（点击展开）</h2>
-    ${(d.arcs || []).map((a, i) => `<div class="arc-card"><div class="arc-head" data-arc="${i}"><span>${esc(a.name)}</span><span>▾</span></div>
-      <div class="arc-body"><div class="arc-row"><b>讲了什么：</b>${esc(a.summary)}</div>
-      <div class="arc-row"><b>表达的意思：</b>${esc(a.meaning)}</div>
-      <div class="arc-row"><b>与主题的关系：</b>${esc(a.themeRelation)}</div></div></div>`).join('')}
-    <h2>🗺️ 全书思维导图</h2><div class="mindmap">${mindmapHTML(d.mindmap, 0)}</div>
-    <div style="margin-top:20px;display:flex;gap:9px">
-      <button class="btn btn-primary" id="bkSave">💾 存入我的拆书卡</button>
-      <button class="btn btn-ghost" id="bkBack2">返回</button></div>
-  </div>`;
+  renderBookDoc(d, true);
   $$('#bookDetail [data-arc]').forEach(h => h.onclick = () => h.parentElement.classList.toggle('open'));
   $('#bkBack2').onclick = () => { state.currentView = 'books'; switchView('books'); };
   $('#bkSave').onclick = async () => {
@@ -280,6 +266,32 @@ $('#bkDeconstructBtn').onclick = async () => {
     else toast(sv.error, 'err');
   };
 };
+function renderBookDoc(d, withSave, book) {
+  const box = $('#bookDetail');
+  const title = (book && book.title) || $('#bkTitle').value.trim() || '全书';
+  const author = (book && book.author) || $('#bkAuthor').value.trim() || '';
+  const demoTag = d.demo ? '<div class="demoband">◈ 演示数据 · 未配置 AI Key，以下为预置分析</div>' : '';
+  const ideas = (d.writingIdeas || []).map((x,i)=>`<div class="idea-item"><span class="idea-n">${String(i+1).padStart(2,'0')}</span><span>${esc(x)}</span></div>`).join('');
+  const arcs = (d.arcs || []).map((a,i)=>`<div class="arc-card"><div class="arc-head" data-arc="${i}">
+      <span class="arc-idx">卷 ${String(i+1).padStart(2,'0')}</span><span class="arc-name">${esc(a.name)}</span><span class="arc-toggle">▾</span></div>
+      <div class="arc-body">
+        <div class="arc-row"><b>讲了什么</b><span>${esc(a.summary)}</span></div>
+        <div class="arc-row"><b>表达的意思</b><span>${esc(a.meaning)}</span></div>
+        <div class="arc-row"><b>与主题的关系</b><span>${esc(a.themeRelation)}</span></div>
+      </div></div>`).join('');
+  const saveBar = withSave
+    ? '<div class="doc-actions"><button class="btn btn-primary" id="bkSave">◈ 存入我的拆书卡</button><button class="btn btn-ghost" id="bkBack2">返回</button></div>'
+    : '<div class="doc-actions"><button class="btn btn-ghost" id="bkBack3">返回</button></div>';
+  box.innerHTML = `<div class="book-doc">${demoTag}
+    <div class="doc-head"><span class="doc-seal">拆</span><div><div class="doc-eyebrow">BOOK DECONSTRUCTION</div><h2>${esc(title)}</h2><div class="doc-author">${author?esc(author)+' · ':''}全书拆解</div></div></div>
+    <div class="doc-theme"><span class="doc-label">全书主题 · THEME</span><p>${esc(d.theme)}</p></div>
+    <div class="doc-sec"><div class="doc-sec-h"><span class="doc-sec-mark">✦</span>写作思路</div><div class="idea-list">${ideas}</div></div>
+    <div class="doc-sec"><div class="doc-sec-h"><span class="doc-sec-mark">✦</span>世界观为何这样设定</div><p class="doc-prose">${esc(d.worldview)}</p></div>
+    <div class="doc-sec"><div class="doc-sec-h"><span class="doc-sec-mark">✦</span>副本拆解 <small>点击展开</small></div><div class="arc-list">${arcs}</div></div>
+    <div class="doc-sec"><div class="doc-sec-h"><span class="doc-sec-mark">✦</span>全书思维导图</div><div class="mindmap">${mindmapHTML(d.mindmap, 0)}</div></div>
+    ${saveBar}
+  </div>`;
+}
 function mindmapHTML(node, depth) {
   if (!node) return '';
   const children = (node.children || []).map(c => mindmapHTML(c, depth + 1)).join('');
@@ -293,17 +305,7 @@ async function openBook(id) {
   try { arcs = JSON.parse(b.arcs || '[]'); } catch (e) {}
   try { mindmap = JSON.parse(b.mindmap || '{}'); } catch (e) {}
   const box = $('#bookDetail');
-  box.innerHTML = `<div class="card article">
-    <h2>📌 全书主题</h2><p>${esc(b.theme)}</p>
-    <h2>✍️ 写作思路</h2>${ideas.map(x => `<p>· ${esc(x)}</p>`).join('')}
-    <h2>🌍 世界观为何这样设定</h2><p>${esc(b.worldview)}</p>
-    <h2>📂 副本 / 分卷拆解（点击展开）</h2>
-    ${arcs.map((a, i) => `<div class="arc-card"><div class="arc-head" data-arc="${i}"><span>${esc(a.name)}</span><span>▾</span></div>
-      <div class="arc-body"><div class="arc-row"><b>讲了什么：</b>${esc(a.summary)}</div>
-      <div class="arc-row"><b>表达的意思：</b>${esc(a.meaning)}</div>
-      <div class="arc-row"><b>与主题的关系：</b>${esc(a.themeRelation)}</div></div></div>`).join('')}
-    <h2>🗺️ 全书思维导图</h2><div class="mindmap">${mindmapHTML(mindmap, 0)}</div>
-    <div style="margin-top:20px"><button class="btn btn-ghost" id="bkBack3">返回</button></div></div>`;
+  renderBookDoc({ theme:b.theme, writingIdeas:ideas, worldview:b.worldview, arcs, mindmap, demo:false }, false, b);
   $$('#bookDetail [data-arc]').forEach(h => h.onclick = () => h.parentElement.classList.toggle('open'));
   $('#bkBack3').onclick = () => { state.currentView = 'books'; switchView('books'); };
   state.currentView = 'bookdetail'; switchView('bookdetail');

@@ -179,3 +179,91 @@ button{cursor:pointer;border:none;background:none}
 .modal{background:#fff;border-radius:14px;padding:26px;width:400px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .modal h3{font-size:16px;margin-bottom:10px}.modal p{font-size:13px;color:#555;line-height:1.7;margin-bottom:22px}
 .modal .row{display:flex;justify-content:flex-end;gap:9px}
+
+/* ============================================================
+   内页视觉增强（统一中式页眉 / 印章 / 面板装饰 / 意境空状态）
+   ============================================================ */
+/* ---- 内页页眉 ---- */
+.page-head{position:relative;margin:30px 44px 22px;padding:6px 0 18px 66px;border-bottom:1px solid var(--line)}
+.page-head::after{content:"";position:absolute;left:66px;bottom:-4px;width:52px;height:2px;background:var(--cinnabar)}
+.page-head .ph-seal{position:absolute;left:0;top:2px;width:46px;height:46px;border:2px solid var(--cinnabar);
+  color:var(--cinnabar);border-radius:4px;display:grid;place-items:center;font-family:var(--serif);
+  font-size:22px;font-weight:700;transform:rotate(-4deg);opacity:.9}
+.page-head .ph-en{font-size:10px;letter-spacing:3px;color:var(--ochre);text-transform:uppercase;display:block;margin-bottom:3px}
+.page-head h2{font-family:var(--serif);font-size:28px;color:var(--ink-d);letter-spacing:4px;line-height:1.2}
+.page-head p{font-family:var(--serif);font-size:13px;color:var(--muted);margin-top:6px;letter-spacing:1px}
+
+/* ---- 面板装饰 ---- */
+.panel{position:relative;border:1px solid var(--line)}
+.panel::before{content:"";position:absolute;left:0;top:0;width:34px;height:3px;background:var(--cinnabar)}
+.panel-h{font-family:var(--serif);font-size:15px;letter-spacing:1px;padding-bottom:10px;border-bottom:1px dashed var(--line);margin-bottom:16px}
+.panel-h .dot{width:8px;height:8px;border-radius:2px;transform:rotate(45deg)}
+.panel-h .ph-num{font-size:10px;color:var(--ochre);letter-spacing:2px;margin-left:auto;font-family:var(--font)}
+
+/* ---- 意境空状态 ---- */
+.empty{position:relative;padding:54px 20px}
+.empty .icon{position:relative;font-size:15px;width:96px;height:96px;border-radius:50%;
+  display:grid;place-items:center;background:radial-gradient(circle,rgba(44,74,66,.10),rgba(44,74,66,.02) 70%,transparent);
+  border:1px solid rgba(44,74,66,.12);color:var(--ink);font-family:var(--serif)}
+.empty .icon::after{content:"";position:absolute;inset:-8px;border:1px dashed rgba(178,58,46,.25);border-radius:50%}
+.empty h3{font-family:var(--serif);font-size:16px;letter-spacing:2px;color:var(--ink-d);margin-top:6px}
+.empty p{font-family:var(--serif);line-height:1.9;color:var(--muted)}
+
+/* ---- 主按钮质感 ---- */
+.btn-primary{background:linear-gradient(135deg,#2C4A42,#1E342E);border:1px solid #16302b;
+  box-shadow:0 2px 6px rgba(30,52,46,.2);letter-spacing:1px}
+.btn-primary:disabled{background:#9DB2AA;box-shadow:none}
+.hero-btn,.btn{font-family:var(--font)}
+
+/* ---- 输入控件细调 ---- */
+.input,.textarea,.select{background:#FFFDF8;border-radius:6px}
+.input::placeholder,.textarea::placeholder{color:#A9A08E}
+
+/* ---- 分类 chips 质感 ---- */
+.chips{margin:0 44px 16px}
+.chip{font-family:var(--serif);letter-spacing:1px}
+.chip.active{box-shadow:0 3px 10px rgba(44,74,66,.25)}
+
+/* ---- 素材卡片题头 ---- */
+.mcard{background:#FFFDF8}
+.mcard h3{font-family:var(--serif);font-size:16px;letter-spacing:1px}
+
+/* ---- 拆书卷轴（拆书结果页） ---- */
+.book-doc{max-width:880px;margin:24px auto 60px;padding:0 4px}
+.demoband{background:#FBF1E6;color:var(--cinnabar);border:1px solid #EBD5C7;border-radius:6px;
+  padding:9px 14px;font-size:12px;margin-bottom:18px;letter-spacing:1px}
+.doc-head{display:flex;align-items:center;gap:20px;padding:10px 0 22px;border-bottom:2px solid var(--ink);margin-bottom:22px}
+.doc-seal{width:72px;height:72px;flex-shrink:0;border:3px solid var(--cinnabar);border-radius:6px;
+  display:grid;place-items:center;font-family:var(--serif);font-size:42px;color:var(--cinnabar);
+  transform:rotate(-4deg);box-shadow:inset 0 0 0 3px #FBF8F0,inset 0 0 0 5px var(--cinnabar)}
+.doc-eyebrow{font-size:10px;letter-spacing:4px;color:var(--ochre);margin-bottom:4px}
+.doc-head h2{font-family:var(--serif);font-size:34px;color:var(--ink-d);letter-spacing:4px;line-height:1.2}
+.doc-author{font-family:var(--serif);font-size:13px;color:var(--muted);letter-spacing:2px;margin-top:4px}
+.doc-theme{position:relative;background:linear-gradient(105deg,#EDE6D5,#F7F2E6);
+  border-left:4px solid var(--cinnabar);border-radius:4px;padding:18px 24px;margin-bottom:24px}
+.doc-label{font-size:10px;letter-spacing:3px;color:var(--cinnabar)}
+.doc-theme p{font-family:var(--serif);font-size:19px;color:var(--ink-d);line-height:1.7;margin-top:8px;letter-spacing:1px}
+.doc-sec{margin-bottom:26px}
+.doc-sec-h{font-family:var(--serif);font-size:17px;color:var(--ink-d);letter-spacing:2px;
+  padding-bottom:9px;margin-bottom:14px;border-bottom:1px dashed var(--line);display:flex;align-items:center;gap:8px}
+.doc-sec-h small{font-family:var(--font);font-size:10px;color:var(--muted);letter-spacing:1px;font-weight:400}
+.doc-sec-mark{color:var(--cinnabar);font-size:13px}
+.idea-list{display:flex;flex-direction:column;gap:9px}
+.idea-item{display:flex;gap:14px;align-items:flex-start;background:#FFFDF8;border:1px solid var(--line);
+  border-radius:6px;padding:12px 16px;font-size:13px;line-height:1.75;color:#444}
+.idea-n{font-family:var(--serif);font-size:16px;color:var(--ochre);flex-shrink:0;line-height:1.4}
+.doc-prose{font-family:var(--serif);font-size:14px;line-height:2;color:#4A463E;
+  background:#FBF9F2;border:1px solid var(--line);border-radius:6px;padding:16px 20px}
+.arc-list{display:flex;flex-direction:column;gap:9px}
+.book-doc .arc-card{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#FFFDF8}
+.book-doc .arc-head{padding:13px 16px;background:#F2EDE0;cursor:pointer;display:flex;align-items:center;gap:12px}
+.book-doc .arc-head:hover{background:#EAE3D2}
+.arc-idx{font-family:var(--serif);font-size:14px;color:var(--cinnabar);letter-spacing:1px;flex-shrink:0}
+.arc-name{font-family:var(--serif);font-size:15px;color:var(--ink-d);font-weight:600;letter-spacing:2px;flex:1}
+.arc-toggle{color:var(--muted);transition:transform .2s}
+.book-doc .arc-card.open .arc-toggle{transform:rotate(180deg)}
+.arc-row{display:flex;gap:14px;padding:7px 0;border-bottom:1px dotted var(--line);font-size:13px;line-height:1.75}
+.arc-row:last-child{border-bottom:none}
+.arc-row b{flex:0 0 96px;color:var(--ink);font-weight:600}
+.arc-row span{color:#4A463E}
+.doc-actions{display:flex;gap:10px;justify-content:center;padding-top:8px}

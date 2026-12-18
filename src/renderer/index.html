@@ -51,7 +51,7 @@
 
     <!-- 素材库 -->
     <section class="view" id="view-library">
-      <div class="page-head"><h2>素材库</h2><p>分类检索你的写作资料</p></div>
+      <div class="page-head"><span class="ph-seal">典</span><span class="ph-en">Material Library</span><h2>素材库</h2><p>神话 · 民俗 · 江湖 · 制度 · 异能 · 描写——皆在此典</p></div>
       <div class="chips" id="catChips"></div>
       <div class="toolbar">
         <div class="search"><input class="input" id="matSearch" placeholder="搜索标题、内容、标签…"></div>
@@ -63,7 +63,7 @@
 
     <!-- 素材详情/编辑 -->
     <section class="view" id="view-matedit">
-      <div class="page-head"><h2>素材详情</h2><p>编辑一条写作素材</p></div>
+      <div class="page-head"><span class="ph-seal">录</span><span class="ph-en">Edit Material</span><h2>素材详情</h2><p>细录一条，归类入典</p></div>
       <div class="card panel" style="max-width:760px">
         <input type="hidden" id="matId">
         <div class="two-col">
@@ -85,10 +85,10 @@
 
     <!-- 描写替换 -->
     <section class="view" id="view-replace">
-      <div class="page-head"><h2>描写替换</h2><p>把平淡的句子写得生动</p></div>
+      <div class="page-head"><span class="ph-seal">笔</span><span class="ph-en">Rewrite · Describe</span><h2>描写替换</h2><p>一字一句，换一种笔法，便换一种气象</p></div>
       <div class="two-col">
         <div class="card panel">
-          <h2 class="panel-h"><span class="dot"></span>输入词句</h2>
+          <h2 class="panel-h"><span class="dot"></span>输入词句<span class="ph-num">壹 · INPUT</span></h2>
           <div class="field"><label>原句 / 想替换的描写</label>
             <input class="input" id="repOriginal" placeholder="如：他愣了一下 / 雨下得很大"></div>
           <div class="field"><label>目标风格</label><select class="select" id="repStyle">
@@ -96,11 +96,11 @@
           <button class="btn btn-primary" id="repGenBtn" style="width:100%">✨ 生成替换描写</button>
           <div class="hint">AI 会给出多条语义贴近、可直接使用的替换。无 Key 时用演示数据。</div>
           <div class="divider"></div>
-          <h2 class="panel-h"><span class="dot" style="background:var(--cinnabar)"></span>我的收藏</h2>
+          <h2 class="panel-h"><span class="dot" style="background:var(--cinnabar)"></span>我的收藏<span class="ph-num">叁 · SAVED</span></h2>
           <div id="repFavList"></div>
         </div>
         <div class="card panel">
-          <h2 class="panel-h"><span class="dot"></span>替换结果</h2>
+          <h2 class="panel-h"><span class="dot"></span>替换结果<span class="ph-num">贰 · RESULT</span></h2>
           <div id="repResult"><div class="empty"><div class="icon">✍️</div><h3>等待输入</h3><p>左边输入一句描写，AI 会给出多种风格的替换写法。</p></div></div>
         </div>
       </div>
@@ -108,7 +108,7 @@
 
     <!-- 联网搜资料 -->
     <section class="view" id="view-search">
-      <div class="page-head"><h2>联网搜资料</h2><p>搜索并 AI 整理成资料卡入库</p></div>
+      <div class="page-head"><span class="ph-seal">搜</span><span class="ph-en">Search & Organize</span><h2>联网搜资料</h2><p>搜天下资料，AI 为你择要整理入典</p></div>
       <div class="card panel">
         <div class="toolbar" style="margin-bottom:6px">
           <div class="search" style="max-width:none"><input class="input" id="webQuery" placeholder="如：唐代科举制度、苗疆蛊术传说、宗门传承规矩…"></div>
@@ -122,10 +122,10 @@
     <!-- 拆书 -->
     <section class="view" id="view-books">
       <div id="booksHome">
-        <div class="page-head"><h2>拆书分析</h2><p>看懂一本书是怎么写的</p></div>
+        <div class="page-head"><span class="ph-seal">拆</span><span class="ph-en">Deconstruct a Book</span><h2>拆书分析</h2><p>拆一部书，见其骨架，方知其所以然</p></div>
         <div class="two-col">
           <div class="card panel">
-            <h2 class="panel-h"><span class="dot"></span>拆一本书</h2>
+            <h2 class="panel-h"><span class="dot"></span>拆一本书<span class="ph-num">壹 · INPUT</span></h2>
             <div class="field"><label>书名 / 作品</label><input class="input" id="bkTitle" placeholder="如：庆余年"></div>
             <div class="field"><label>作者（可选）</label><input class="input" id="bkAuthor" placeholder="如：猫腻"></div>
             <div class="field"><label>我的笔记 / 已知设定（可选）</label><textarea class="textarea" id="bkNote" placeholder="你知道的设定、印象深的桥段、想搞清楚的问题…"></textarea></div>
@@ -133,7 +133,7 @@
             <div class="hint">AI 讲解写作思路、世界观为何这样设定、各副本含义与主题关系，并生成全书思维导图。</div>
           </div>
           <div class="card panel">
-            <h2 class="panel-h"><span class="dot"></span>我的拆书卡</h2>
+            <h2 class="panel-h"><span class="dot"></span>我的拆书卡<span class="ph-num">贰 · COLLECTION</span></h2>
             <div id="bookList"></div>
           </div>
         </div>
@@ -145,14 +145,14 @@
 
     <!-- 设置 -->
     <section class="view" id="view-settings">
-      <div class="page-head"><h2>设置</h2><p>AI / 搜索接口与演示数据</p></div>
+      <div class="page-head"><span class="ph-seal">设</span><span class="ph-en">Settings</span><h2>设置</h2><p>配置 AI 与检索，皆存本机</p></div>
       <div class="card panel" style="max-width:680px">
-        <h2 class="panel-h"><span class="dot"></span>AI 接口</h2>
+        <h2 class="panel-h"><span class="dot"></span>AI 接口<span class="ph-num">壹 · AI</span></h2>
         <div class="field"><label>端点（OpenAI 兼容）</label><input class="input" id="cfgAIEndpoint" placeholder="https://api.deepseek.com/v1"></div>
         <div class="field"><label>API Key</label><input class="input" id="cfgAIKey" type="password" placeholder="sk-…"></div>
         <div class="field"><label>模型</label><input class="input" id="cfgModel" placeholder="deepseek-chat"></div>
         <div class="divider"></div>
-        <h2 class="panel-h"><span class="dot"></span>联网搜索接口</h2>
+        <h2 class="panel-h"><span class="dot"></span>联网搜索接口<span class="ph-num">贰 · SEARCH</span></h2>
         <div class="field"><label>搜索端点（Tavily 兼容）</label><input class="input" id="cfgSearchEndpoint" placeholder="https://api.tavily.com/search"></div>
         <div class="field"><label>搜索 API Key</label><input class="input" id="cfgSearchKey" type="password" placeholder="tvly-…"></div>
         <div class="divider"></div>
