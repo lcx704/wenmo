@@ -28,6 +28,13 @@ function confirmBox(title, body, cb) {
 $('#modalCancel').onclick = () => { $('#modalMask').classList.remove('show'); modalCb = null; };
 $('#modalOk').onclick = async () => { $('#modalMask').classList.remove('show'); const cb = modalCb; modalCb = null; if (cb) await cb(); };
 
+/* 放大查看弹层 */
+function openViewer(html) { $('#viewerBody').innerHTML = html; $('#viewerMask').classList.add('show'); }
+function closeViewer() { $('#viewerMask').classList.remove('show'); }
+$('#viewerClose').onclick = closeViewer;
+$('#viewerMask').onclick = (e) => { if (e.target === $('#viewerMask')) closeViewer(); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#viewerMask').classList.contains('show')) closeViewer(); });
+
 const TITLES = {
   home: ['首页', ''], library: ['素材库', '分类检索你的写作资料'], matedit: ['素材详情', '编辑一条写作素材'],
   replace: ['描写替换', '把平淡的句子写得生动'], search: ['联网搜资料', '搜索并 AI 整理成资料卡入库'],
@@ -217,25 +224,80 @@ $('#webSearchBtn').onclick = async () => {
   btn.disabled = false; btn.textContent = '🌐 搜索';
   if (!r.ok) { box.innerHTML = `<div class="status error">⚠ ${esc(r.error)}</div>`; return toast(r.error, 'err'); }
   const demoTag = r.data.demo ? '<div class="hint" style="margin-bottom:10px">⚠ 内置语料演示（未配置搜索 Key）</div>' : '';
-  box.innerHTML = demoTag + `<div class="card panel"><h2><span class="dot"></span>检索结果</h2>
-    <div class="result-list">${r.data.results.map((x, i) => `<div class="result-item">
-      <div style="font-weight:600;margin-bottom:5px">${i + 1}. ${esc(x.title)}</div>
-      <div class="note">${esc(x.content)}</div></div>`).join('')}</div>
-    <button class="btn btn-cinnabar" id="organizeBtn" style="margin-top:14px">🧩 AI 整理成资料卡入库</button>
-    <span class="hint" id="orgStatus"></span></div>`;
+  const results = r.data.results || [];
+  box.innerHTML = demoTag + `<div class="card panel"><h2 class="panel-h"><span class="dot"></span>检索结果<span class="ph-num">${results.length} 条 · 点卡片放大</span></h2>
+    <div class="src-cards">${results.map((x, i) => `<div class="src-card" data-src="${i}">
+      <div class="src-card-idx">资料 ${i + 1}</div>
+      <div class="src-card-title">${esc(x.title || '（无标题）')}</div>
+      <div class="src-card-snippet">${esc(x.content || '')}</div>
+      <div class="src-card-more">点击放大查看 ▸</div>
+    </div>`).join('')}</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap">
+      <button class="btn btn-cinnabar" id="organizeBtn">🧩 AI 整理成资料卡入库</button><span class="hint" id="orgStatus"></span>
+    </div>
+    <div id="orgCard"></div>
+  </div>`;
+  $$('#webResult .src-card').forEach(c => c.onclick = () => {
+    const idx = Number(c.dataset.src); const x = results[idx] || {};
+    openViewer(`<div class="vw-kicker">检索结果 · 资料 ${idx + 1}</div>
+      <h3 class="vw-title">${esc(x.title || '（无标题）')}</h3>
+      <div class="vw-body">${esc(x.content || '')}</div>
+      ${x.url ? `<div class="vw-url">来源：${esc(x.url)}</div>` : ''}`);
+  });
   $('#organizeBtn').onclick = async () => {
     const b = $('#organizeBtn'), st = $('#orgStatus');
-    b.disabled = true; b.textContent = '整理中…'; st.textContent = 'AI 正在整理要点…';
+    b.disabled = true; b.textContent = '整理中…'; st.textContent = 'AI 正在整理民俗说法与灵感点…';
     const o = await window.api.organize(q, r.data);
     b.disabled = false; b.textContent = '🧩 AI 整理成资料卡入库';
     if (!o.ok) { st.textContent = o.error; return toast(o.error, 'err'); }
     const card = o.data;
-    const sv = await window.api.matCreate({ title: card.title, category: card.category, tags: card.tags, content:
-      card.summary + '\n\n要点：\n' + (card.points || []).map(p => '· ' + p).join('\n') + '\n\n写作用法：' + (card.usage || ''), source: card.demo ? 'AI 整理（演示数据）' : 'AI 整理' });
-    if (sv.ok) { st.textContent = '已入库，去素材库查看'; toast('资料卡已入库'); await loadMaterials(); }
-    else toast(sv.error, 'err');
+    const sv = await window.api.matCreate({ title: card.title, category: card.category, tags: card.tags,
+      content: buildOrgText(card), source: card.demo ? 'AI 整理（演示数据）' : 'AI 整理' });
+    if (!sv.ok) return toast(sv.error, 'err');
+    st.textContent = '已入库，去素材库查看'; toast('资料卡已入库'); await loadMaterials();
+    renderOrgCard(card);
   };
 };
+
+/* 资料卡 → 纯文本（存进素材库 content） */
+function buildOrgText(c) {
+  let t = c.summary || '';
+  if (c.origin) t += '\n\n典籍出处：' + c.origin;
+  if ((c.folklore || []).length) t += '\n\n民俗说法：\n' + c.folklore.map(x => '· ' + x).join('\n');
+  if ((c.points || []).length) t += '\n\n写作要点：\n' + c.points.map(x => '· ' + x).join('\n');
+  if ((c.inspiration || []).length) t += '\n\n小说灵感点：\n' + c.inspiration.map(x => '· ' + x).join('\n');
+  if (c.usage) t += '\n\n写作用法：' + c.usage;
+  return t;
+}
+/* 资料卡 → 放大查看的 HTML */
+function orgCardHTML(c) {
+  const li = (arr) => `<ul class="vw-list">${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  return `<div class="vw-kicker">写作资料卡 · 已入库</div>
+    <h3 class="vw-title">${esc(c.title)}</h3>
+    <div class="vw-tags"><span class="tag tag-soft">${esc(c.category)}</span>${(c.tags || []).map(t => `<span class="kw">#${esc(t)}</span>`).join('')}</div>
+    <div class="vw-sec"><div class="vw-sec-h">概述</div><p>${esc(c.summary)}</p></div>
+    ${c.origin ? `<div class="vw-sec"><div class="vw-sec-h">典籍出处 <small>一句话带过</small></div><p class="vw-origin">${esc(c.origin)}</p></div>` : ''}
+    ${(c.folklore || []).length ? `<div class="vw-sec"><div class="vw-sec-h">民俗说法 <small>民间怎么说、怎么讲究</small></div>${li(c.folklore)}</div>` : ''}
+    ${(c.points || []).length ? `<div class="vw-sec"><div class="vw-sec-h">写作要点</div>${li(c.points)}</div>` : ''}
+    ${(c.inspiration || []).length ? `<div class="vw-sec vw-insp"><div class="vw-sec-h">小说灵感点 <small>可直接化成情节 / 设定</small></div>${li(c.inspiration)}</div>` : ''}
+    ${c.usage ? `<div class="vw-sec"><div class="vw-sec-h">写作用法</div><p>${esc(c.usage)}</p></div>` : ''}`;
+}
+/* 整理后在检索页显示可点开的资料卡 */
+function renderOrgCard(c) {
+  const box = $('#orgCard'); if (!box) return;
+  box.innerHTML = `<div class="org-card" id="orgCardItem">
+    <div class="org-top"><span class="tag" style="background:#2C4A42">${esc(c.category)}</span><span class="org-badge">✓ 已入库</span></div>
+    <div class="org-title">${esc(c.title)}</div>
+    <div class="org-sum">${esc(c.summary)}</div>
+    <div class="org-meta">
+      <span>民俗说法<b>${(c.folklore || []).length}</b></span>
+      <span>写作要点<b>${(c.points || []).length}</b></span>
+      <span>小说灵感<b>${(c.inspiration || []).length}</b></span>
+    </div>
+    <div class="src-card-more">点击放大查看 ▸</div>
+  </div>`;
+  $('#orgCardItem').onclick = () => openViewer(orgCardHTML(c));
+}
 
 /* ---------- 拆书 ---------- */
 async function renderBookList() {
