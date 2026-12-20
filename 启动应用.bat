@@ -1,17 +1,19 @@
 @echo off
-chcp 65001 >nul
-title æ–‡å¢¨çµæ³‰ - å¯åŠ¨å™¨
 cd /d "%~dp0"
-echo ============================================
-echo   æ–‡å¢¨çµæ³‰  Writing Companion
-echo ============================================
-echo.
-if not exist "dist\win-unpacked\æ–‡å¢¨çµæ³‰.exe" (
-  echo [é”™è¯¯] æœªæ‰¾åˆ°åº”ç”¨æœ¬ä½“ï¼šdist\win-unpacked\æ–‡å¢¨çµæ³‰.exe
+title WenMoLingQuan - Launcher
+
+if not exist "dist\win-unpacked\ÎÄÄ«ÁéÈª.exe" (
+  echo [ERROR] Î´ÕÒµ½Ó¦ÓÃ±¾Ìå: dist\win-unpacked\ÎÄÄ«ÁéÈª.exe
+  echo Çë¼ì²é dist\win-unpacked\ Ä¿Â¼ÊÇ·ñ´æÔÚ¡£
   pause
   exit /b 1
 )
-echo æ­£åœ¨å¯åŠ¨...
-start "" "dist\win-unpacked\æ–‡å¢¨çµæ³‰.exe"
+
+echo ============================================
+echo   ÎÄÄ«ÁéÈª  WenMoLingQuan
+echo ============================================
+echo.
+echo ÕýÔÚÆô¶¯Ó¦ÓÃ...
+start "" "dist\win-unpacked\ÎÄÄ«ÁéÈª.exe" --disable-gpu --no-sandbox
 timeout /t 3 >nul
 exit /b 0
