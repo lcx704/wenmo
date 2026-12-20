@@ -184,13 +184,22 @@ $('#repGenBtn').onclick = async () => {
   const r = await window.api.repGen(original, style);
   btn.disabled = false; btn.textContent = '✨ 生成替换描写';
   if (!r.ok) { box.innerHTML = `<div class="status error">⚠ ${esc(r.error)}<br>输入已保留，可检查设置后重试。</div>`; return toast(r.error, 'err'); }
-  const demoTag = r.data.some(x => x.demo) ? '<div class="hint" style="margin-bottom:10px">⚠ 演示数据（未配置 AI Key）</div>' : '';
-  box.innerHTML = demoTag + `<div class="result-list">${r.data.map((x, i) => `<div class="result-item">
-    <div class="style-tag">${esc(x.style)}</div>
-    <div class="text">${esc(x.text)}</div>
-    <div class="note">${esc(x.note || '')}</div>
-    <button class="btn btn-ghost btn-sm" data-fav="${i}" style="margin-top:9px">⭐ 收藏入库</button>
-  </div>`).join('')}</div>`;
+  const demoTag = r.data.some(x => x.demo) ? ' · ⚠ 演示数据（未配置 AI Key）' : '';
+  // 按风格分组（全部风格时会有 4 组）
+  const groups = [], gmap = new Map();
+  r.data.forEach((x, i) => {
+    const k = x.style || '其他';
+    if (!gmap.has(k)) { const g = { style: k, items: [] }; gmap.set(k, g); groups.push(g); }
+    gmap.get(k).items.push({ x, i });
+  });
+  box.innerHTML = `<div class="hint" style="margin-bottom:12px">共 ${r.data.length} 条${demoTag}</div>` +
+    groups.map(g => `<div class="rep-group">
+      <div class="rep-group-h"><span>${esc(g.style)}</span><em>${g.items.length} 条</em></div>
+      <div class="result-list">${g.items.map(({ x, i }) => `<div class="result-item">
+        <div class="text">${esc(x.text)}</div>
+        <div class="note">${esc(x.note || '')}</div>
+        <button class="btn btn-ghost btn-sm" data-fav="${i}" style="margin-top:9px">⭐ 收藏入库</button>
+      </div>`).join('')}</div></div>`).join('');
   $$('#repResult [data-fav]').forEach(b => b.onclick = async () => {
     const x = r.data[Number(b.dataset.fav)];
     const rr = await window.api.repSave({ original, style: x.style, result: x.text, note: x.note });

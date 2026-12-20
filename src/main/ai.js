@@ -5,10 +5,10 @@
  */
 const config = require('./config');
 
-const SYS_REPLACE = `你是中文写作教练。针对给定的词句，给出多条更生动、可直接使用且语义贴近原意的替换描写。
+const SYS_REPLACE = `你是中文写作教练。针对给定的词句，给出多条更生动、可直接使用且语义贴近原意的替换描写，全部写成指定的目标风格。
 严格输出 JSON 对象，不要多余文字、不要代码块：
 {"items":[{"style":"风格名","text":"替换后的描写","note":"一句用法说明"}]}
-items 给 4 条，风格覆盖：古风、细腻、克制、现代（若已指定具体风格，则只给该风格 2-3 条）。每条 text 20-60 字。`;
+items 至少给出 10 条（10-12 条佳），style 统一填指定的目标风格；每条 text 20-60 字，彼此措辞与意象要有明显差异，不要重复；note 用一句话说明这条例子的特点。`;
 
 const SYS_ORGANIZE = `你是写作资料整理助手。把给定的搜索结果整理成一张可入库的写作素材卡。
 严格输出 JSON，不要多余文字、不要代码块：
@@ -59,7 +59,7 @@ function extractJson(raw) {
   throw new Error('AI 返回结果格式异常，请重试');
 }
 
-async function callAI(system, user, maxTokens = 1200) {
+async function callAI(system, user, maxTokens = 1200, timeoutMs = 40000) {
   const cfg = config.get();
   const url = String(cfg.aiEndpoint || '').replace(/\/+$/, '') + '/chat/completions';
   const body = {
@@ -73,7 +73,7 @@ async function callAI(system, user, maxTokens = 1200) {
     resp = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cfg.aiKey}` },
-      body: JSON.stringify(body), signal: AbortSignal.timeout(40000),
+      body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (e) {
     throw new Error(e.name === 'TimeoutError' || e.name === 'AbortError'
@@ -90,19 +90,59 @@ async function callAI(system, user, maxTokens = 1200) {
 /* ---------- 演示数据（无 Key / 断网时保证可演示） ---------- */
 function demoReplace(original, style) {
   const map = {
-    '古风': [`${original}，只见他眉心微蹙，指尖在袖中轻轻一顿，半晌方抬眼。`,
-      `闻言，他怔了片刻，目光沉沉落向案上那盏冷茶。`],
-    '细腻': [`${original}——那一瞬像有细小的针扎在心口，呼吸不由得慢了半拍。`,
-      `他愣在那里，思绪像被什么轻轻拽住，久久没能收回。`],
-    '克制': [`${original}。他没有立刻开口，只是安静地垂下眼。`,
-      `短暂的停顿后，他恢复了神色，仿佛什么都没发生。`],
-    '现代': [`${original}，脑子当场卡壳，半天没接上话。`,
-      `他愣了一下，随即干笑一声，把话题岔了过去。`],
+    '古风': [
+      `${original}，只见他眉心微蹙，指尖在袖中轻轻一顿，半晌方抬眼。`,
+      `${original}，他怔了片刻，目光沉沉落向案上那盏冷茶。`,
+      `${original}，那人立时收了笑，垂眸不语，袖底手指却缓缓攥紧。`,
+      `${original}，他似被这句话定在原地，半晌才低声道了句"知道了"。`,
+      `${original}，他脚步一顿，凝眸望向来人，眸底掠过一丝不易察觉的惊色。`,
+      `${original}，周遭仿佛静了一瞬，连灯花也似顿了顿。`,
+      `${original}，他抬手将茶盏搁下，动作慢得近乎郑重。`,
+      `${original}，他眉峰微动，旋即敛了神色，仿佛方才那一瞬只是错觉。`,
+      `${original}，他背过身去，半晌方长吁一口气。`,
+      `${original}，他沉默良久，终是撩袍落座，未置一词。`,
+    ],
+    '细腻': [
+      `${original}——那一瞬像有细小的针扎在心口，呼吸不由得慢了半拍。`,
+      `${original}，他愣在那里，思绪像被什么轻轻拽住，久久没能收回。`,
+      `${original}，脑子里嗡的一声，周遭的声音都退得很远。`,
+      `${original}，他下意识地屏住了呼吸，连指尖都微微发凉。`,
+      `${original}，心头像被人轻轻按了一下，说不清是惊是涩。`,
+      `${original}，他的目光空了一瞬，像有句话到了嘴边又咽了回去。`,
+      `${original}，那一瞬他的心跳漏了一拍，耳畔只剩自己的呼吸声。`,
+      `${original}，他眨了眨眼，仿佛在确认自己没有听错。`,
+      `${original}，他攥着衣角的手不自觉地收紧，喉咙有些发干。`,
+      `${original}，他垂下头，睫毛轻颤，把那点慌乱悄悄藏好了。`,
+    ],
+    '克制': [
+      `${original}。他没有立刻开口，只是安静地垂下眼。`,
+      `${original}，短暂的停顿后，他恢复了神色，仿佛什么都没发生。`,
+      `${original}。他顿了一下，没有立刻接话，视线仍落在方才那处。`,
+      `${original}，他沉默了一息，才淡淡地说"嗯"。`,
+      `${original}，他面色未改，只把手中的杯盏放回了原处。`,
+      `${original}，他没有追问，只是简单点了点头。`,
+      `${original}，他收拾好情绪，像整理了一下衣襟那样自然。`,
+      `${original}，他看了那人一眼，什么也没说。`,
+      `${original}，他把所有的话压回了喉咙里。`,
+      `${original}，半晌，他才不紧不慢地吐出两个字："继续。"`,
+    ],
+    '现代': [
+      `${original}，脑子当场卡壳，半天没接上话。`,
+      `${original}，随即干笑一声，把话题岔了过去。`,
+      `${original}，他整个人都定住了，脑子里"嗡"地一声。`,
+      `${original}，他愣了两秒才反应过来，脱口而出一句"啊？"。`,
+      `${original}，手一抖，差点把手机摔了。`,
+      `${original}，空气突然安静下来，谁也没先开口。`,
+      `${original}，他下意识地揉了揉眼睛，怀疑自己看错了。`,
+      `${original}，他张了张嘴，最后只憋出一句"不是吧"。`,
+      `${original}，他站在原地，脑子里的进度条转了半天。`,
+      `${original}，他眨眨眼，慢慢消化了一下这句话的意思。`,
+    ],
   };
   const styles = style && style !== '全部' ? [style] : Object.keys(map);
   const out = [];
-  for (const s of styles) (map[s] || []).forEach((text, i) => out.push({ style: s, text, note: `用于表现"${original}"的${s}笔法（演示数据）`, demo: true }));
-  return out.length ? out : map['细腻'].map((text) => ({ style: '细腻', text, note: '演示数据', demo: true }));
+  for (const st of styles) (map[st] || []).forEach((text) => out.push({ style: st, text, note: `用于表现"${original}"的${st}笔法（演示数据）`, demo: true }));
+  return out;
 }
 function demoOrganize(query) {
   return {
@@ -159,14 +199,36 @@ async function webSearch(query) {
 }
 
 /* ---------- 对外能力 ---------- */
+const REPLACE_STYLES = ['古风', '细腻', '克制', '现代'];
+
+function pickReplaceItems(raw) {
+  // 兼容数组 [{...}] 与对象 {"items":[{...}]}
+  const list = Array.isArray(raw) ? raw : (raw && (raw.items || raw.list || raw.results || raw.replacements)) || null;
+  if (!Array.isArray(list)) return [];
+  return list.map((x) => ({ style: String(x.style || ''), text: String(x.text || ''), note: String(x.note || '') })).filter((x) => x.text);
+}
+
+async function replaceForStyle(original, st) {
+  let best = [];
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const tip = attempt === 0 ? '' : '\n注意：上一次条数不足，这次必须给足至少 10 条，且彼此不重复。';
+    const raw = await callAI(SYS_REPLACE, `原句：${original}\n目标风格：${st}${tip}`, 3000, 90000);
+    const list = pickReplaceItems(raw);
+    if (list.length > best.length) best = list;
+    if (best.length >= 10) break;
+  }
+  return best.slice(0, 14).map((x) => ({ style: x.style || st, text: x.text, note: x.note }));
+}
+
 async function replace(original, style) {
   const cfg = config.get();
   if (cfg.demoMode || !cfg.aiKey) return demoReplace(original, style);
-  const raw = await callAI(SYS_REPLACE, `原句：${original}\n目标风格：${style || '全部'}`, 1000);
-  // 兼容两种返回：数组 [{...}] 或对象 {"items":[{...}]}
-  const list = Array.isArray(raw) ? raw : (raw && (raw.items || raw.list || raw.results || raw.replacements)) || null;
-  if (!Array.isArray(list)) throw new Error('替换结果格式异常，请重试');
-  return list.slice(0, 8).map((x) => ({ style: String(x.style || ''), text: String(x.text || ''), note: String(x.note || '') })).filter((x) => x.text);
+  const wantAll = !style || style === '全部';
+  const styles = wantAll ? REPLACE_STYLES : [style];
+  const arrays = await Promise.all(styles.map((st) => replaceForStyle(original, st)));
+  const out = [].concat(...arrays);
+  if (!out.length) throw new Error('替换结果格式异常，请重试');
+  return out;
 }
 async function organize(query, searchData) {
   const cfg = config.get();

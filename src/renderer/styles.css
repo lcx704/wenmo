@@ -267,3 +267,9 @@ button{cursor:pointer;border:none;background:none}
 .arc-row b{flex:0 0 96px;color:var(--ink);font-weight:600}
 .arc-row span{color:#4A463E}
 .doc-actions{display:flex;gap:10px;justify-content:center;padding-top:8px}
+
+/* ---- 描写替换：按风格分组 ---- */
+.rep-group{margin-bottom:18px}
+.rep-group-h{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-size:15px;
+  color:var(--ink-d);letter-spacing:2px;padding-bottom:7px;border-bottom:1px dashed var(--line);margin-bottom:10px}
+.rep-group-h em{font-style:normal;font-size:11px;color:var(--muted);font-family:var(--font);letter-spacing:0}
