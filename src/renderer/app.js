@@ -84,6 +84,9 @@ async function quickDeconstruct(book) {
   $('#bkDeconstructBtn').click();
 }
 $('#heroStartBtn').onclick = () => { state.currentView = 'books'; switchView('books'); };
+const scrollToBooks = () => { const el = document.querySelector('#view-home .books-section'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+$('#heroBookBtn').onclick = scrollToBooks;
+$('#hbScroll').onclick = scrollToBooks;
 $('#globalSearchBtn').onclick = () => { state.currentView = 'search'; switchView('search'); };
 $('#matAddBtn').onclick = () => openMatEdit(null);
 

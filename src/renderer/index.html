@@ -30,14 +30,36 @@
   <div class="content">
     <!-- ===== 首页：交错书卡 ===== -->
     <section class="view active" id="view-home">
-      <div class="hero">
-        <div class="hero-text">
-          <div class="hero-kicker"> writing · companion </div>
-          <h2 class="hero-title">拆一本书，<br>学一套写作的法门</h2>
-          <p class="hero-desc">神话传说、江湖规矩、制度矛盾、描写笔法——<br>从经典里读懂世界是怎么搭起来的。</p>
-          <button class="hero-btn" id="heroStartBtn">开始拆书 <span>›</span></button>
+      <div class="hero-b">
+        <div class="hb-inner">
+          <div class="hb-left">
+            <div class="hb-kicker">写 作 工 作 台 · 中 文 优 先 · 2 0 2 6 冬</div>
+            <h2 class="hb-title">文墨灵泉</h2>
+            <p class="hb-sub">会拆书的 AI，懂留白的写作台。</p>
+            <div class="hb-actions">
+              <button class="hb-btn hb-solid" id="heroStartBtn">开始拆书</button>
+              <button class="hb-btn hb-ghost" id="heroBookBtn">翻翻书架</button>
+            </div>
+          </div>
+          <div class="hb-poem">
+            <div class="hb-poem-lines"><span>文从墨里生</span><span>笔向泉边来</span></div>
+            <div class="hb-seal">灵泉</div>
+          </div>
         </div>
-        <div class="hero-art"><div class="ink-circle">文</div></div>
+        <svg class="hb-svg" viewBox="0 0 1440 520" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="hbG1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2b2620" stop-opacity=".7"/>
+              <stop offset="1" stop-color="#0e0e0c" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="hbBlur" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="24"/></filter>
+            <filter id="hbBlur2" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
+          </defs>
+          <path filter="url(#hbBlur)" fill="url(#hbG1)" d="M-40,400 C120,330 240,380 380,330 C520,280 640,360 780,320 C920,280 1040,360 1180,320 C1300,286 1380,330 1480,300 L1480,520 L-40,520 Z"/>
+          <path filter="url(#hbBlur2)" fill="#191611" opacity=".9" d="M-40,470 C140,440 280,480 460,440 C640,400 780,470 960,440 C1120,414 1280,470 1480,430 L1480,520 L-40,520 Z"/>
+          <path fill="#0b0b09" opacity=".95" d="M-40,522 L-40,505 C180,480 360,505 560,492 C760,480 900,512 1080,498 C1250,485 1360,505 1480,492 L1480,522 Z"/>
+        </svg>
+        <div class="hb-scroll" id="hbScroll"><span class="hb-scroll-line"></span><span>向下 · 书架</span></div>
       </div>
       <div class="books-section">
         <div class="section-head">

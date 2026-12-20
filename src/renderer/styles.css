@@ -344,3 +344,135 @@ button{cursor:pointer;border:none;background:none}
   border-radius:3px;margin-right:7px;vertical-align:1px}
 .arc-q .arc-qa{background:var(--cinnabar);color:#fff}
 .arc-a .arc-qa{background:var(--ink);color:#fff}
+
+/* ============================================================
+   B · 水墨长卷（深色主题）—— 黑底水墨山峦 / 书法大字 / 竖排诗句 / 朱红印章
+   ============================================================ */
+:root{
+  --ink:#E4DBC6; --ink-d:#F3EDDD; --cinnabar:#C2453A;
+  --paper:#0E0E0C; --paper-2:#191815; --card:#171614;
+  --text:#E5DFCF; --muted:#98917F; --line:#2B2822;
+  --olive:#96A07F; --ochre:#C8A46A; --brick:#B98B67; --slate:#8A9087;
+  --shadow:0 2px 6px rgba(0,0,0,.35),0 14px 36px rgba(0,0,0,.4);
+  --brush:"STXingkai","STKaiti","KaiTi","Songti SC",serif;
+}
+body{
+  background-color:#0E0E0C;
+  background-image:radial-gradient(1100px 520px at 72% -8%,rgba(200,170,110,.06),transparent 62%),
+                   radial-gradient(900px 500px at 8% 100%,rgba(150,160,130,.04),transparent 60%);
+}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#2f2c25;border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:#3d392f}
+::-webkit-scrollbar-track{background:transparent}
+::selection{background:rgba(194,69,58,.45);color:#fff}
+
+/* ---- 顶部导航（深色） ---- */
+.topnav{background:rgba(14,14,12,.86);border-bottom:1px solid rgba(232,223,200,.10);
+  box-shadow:none;backdrop-filter:blur(10px)}
+.brand .seal{background:var(--cinnabar);color:#F6EEDD;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+.brand-text small{color:var(--muted)}
+.nav-item{color:var(--muted)}
+.nav-item:hover{color:var(--ink-d)}
+.nav-item.active{color:var(--cinnabar)}
+.icon-btn{color:var(--ink)}
+.icon-btn:hover{background:rgba(232,223,200,.08)}
+
+/* ---- 首页：水墨长卷 Hero ---- */
+.hero-b{position:relative;min-height:calc(100vh - 76px);display:flex;align-items:center;overflow:hidden;
+  padding:40px clamp(44px,8vw,120px) 120px;
+  background:radial-gradient(1200px 600px at 72% 12%,rgba(200,170,110,.07),transparent 60%),
+             linear-gradient(180deg,#100F0D 0%,#0C0C0A 100%)}
+.hb-inner{display:flex;align-items:center;justify-content:space-between;width:100%;gap:40px;position:relative;z-index:2}
+.hb-left{max-width:760px}
+.hb-kicker{font-size:12px;letter-spacing:5px;color:rgba(232,223,200,.5);margin-bottom:28px}
+.hb-title{font-family:var(--brush);font-size:clamp(76px,10.5vw,150px);font-weight:400;color:#F2ECDC;
+  line-height:1.02;letter-spacing:.05em;text-shadow:0 8px 46px rgba(0,0,0,.5)}
+.hb-sub{font-family:var(--serif);font-size:clamp(16px,1.7vw,21px);letter-spacing:2px;color:rgba(236,228,208,.72);margin:28px 0 42px}
+.hb-actions{display:flex;gap:14px;flex-wrap:wrap}
+.hb-btn{padding:12px 32px;border-radius:999px;font-size:14px;letter-spacing:2px;transition:.2s;cursor:pointer}
+.hb-solid{background:#E9E0C8;color:#17150F;font-weight:600}
+.hb-solid:hover{background:#F5EEDB;transform:translateY(-1px)}
+.hb-ghost{border:1px solid rgba(233,224,200,.32);color:#E6DFCB;background:transparent}
+.hb-ghost:hover{background:rgba(233,224,200,.08);border-color:rgba(233,224,200,.55)}
+.hb-poem{display:flex;flex-direction:column;align-items:center;gap:26px;padding-top:8px;flex-shrink:0;position:relative;z-index:2}
+.hb-poem-lines{display:flex;flex-direction:row-reverse;gap:26px}
+.hb-poem-lines span{writing-mode:vertical-rl;font-family:var(--brush);font-size:clamp(24px,2.4vw,34px);
+  letter-spacing:.32em;color:rgba(240,234,219,.92);line-height:1}
+.hb-poem-lines span:last-child{color:rgba(240,234,219,.62);padding-top:36px}
+.hb-seal{width:48px;height:48px;border-radius:6px;background:var(--cinnabar);color:#F8F0E0;
+  display:grid;place-items:center;font-family:var(--serif);font-size:15px;line-height:1.05;
+  writing-mode:vertical-rl;letter-spacing:1px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+.hb-svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:58%;pointer-events:none;z-index:1}
+.hb-scroll{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:10px;
+  color:rgba(232,223,200,.42);font-size:10.5px;letter-spacing:3px;cursor:pointer}
+.hb-scroll:hover{color:rgba(232,223,200,.75)}
+.hb-scroll-line{width:1px;height:26px;background:rgba(232,223,200,.35);display:block}
+
+/* ---- 书架区（深色） ---- */
+.books-section{padding:46px 60px 40px;border-top:1px solid rgba(232,223,200,.07);
+  background:linear-gradient(180deg,#0C0C0A,#0E0E0C)}
+.section-sub{color:var(--muted)}
+.book-card:hover{box-shadow:0 22px 50px rgba(0,0,0,.6)}
+
+/* ---- 通用控件 / 卡片深色化 ---- */
+.chip{background:#181714;color:#DDD6C4;border-color:var(--line)}
+.chip.active{background:#E9E0C8;color:#17150F;border-color:#E9E0C8;box-shadow:0 3px 14px rgba(0,0,0,.35)}
+.input,.textarea,.select{background:#141311;border-color:var(--line);color:var(--text)}
+.input:focus,.textarea:focus,.select:focus{border-color:rgba(232,223,200,.5)}
+.input::placeholder,.textarea::placeholder{color:#6d6859}
+.select option{background:#171614;color:var(--text)}
+.btn-primary{background:#E9E0C8;color:#17150F;border:1px solid #E9E0C8;box-shadow:none}
+.btn-primary:hover{filter:brightness(1.03)}
+.btn-primary:disabled{background:#3b382f;color:#857f6d;border-color:#3b382f}
+.btn-ghost{background:#1a1917;border-color:var(--line);color:var(--text)}
+.btn-ghost:hover{background:#24221d}
+.btn-danger{background:rgba(194,69,58,.16);color:#E79083}
+.kw{background:rgba(232,223,200,.08);color:#cdc5b0}
+.mcard{background:var(--card)}
+.mcard .desc{color:#a7a08e}
+.result-item{background:#171614}
+.result-item .text{color:#ddd6c4}
+.status.loading{background:rgba(200,164,106,.10);color:#d8c9a4}
+.status.error{background:rgba(194,69,58,.14);color:#E79083}
+.article p{color:#cfc8b6}
+.arc-head,.book-doc .arc-head{background:#211f1a}
+.arc-head:hover,.book-doc .arc-head:hover{background:#2a2721}
+.mindmap{background:#141311}
+.mm-label{background:#E9E0C8;color:#17150F}
+.mm-node[data-depth="2"] .mm-label{background:#8b7a4f;color:#F5EFDD}
+.mm-node[data-depth="3"] .mm-label{background:#3a382f;color:#E4DBC6}
+.mm-children{border-left-color:#3a3730}
+.switch{background:#3a382f}
+.switch.on{background:#C8A46A}
+.modal-mask{background:rgba(0,0,0,.62)}
+.modal{background:#181714;border:1px solid var(--line)}
+.modal h3{color:var(--ink-d)}
+.modal p{color:#b9b2a0}
+.toast.ok{background:#243b31;color:#dfe9dd}
+.toast.err{background:#7d2f28;color:#fff}
+.empty .icon{background:radial-gradient(circle,rgba(232,223,200,.08),transparent 70%);
+  border-color:rgba(232,223,200,.14);color:#cdc5b0}
+.demoband{background:rgba(194,69,58,.14);border-color:rgba(194,69,58,.32);color:#E79083}
+.doc-seal{box-shadow:inset 0 0 0 3px #0E0E0C,inset 0 0 0 5px var(--cinnabar)}
+.doc-theme{background:linear-gradient(105deg,#1d1b17,#141311)}
+.idea-item{background:var(--card);color:#cfc8b6}
+.doc-prose{background:#151411;color:#c9c1af}
+.book-doc .arc-card{background:var(--card)}
+.arc-row span{color:#c4bcaa}
+.src-card{background:var(--card)}
+.src-card:hover{border-color:rgba(232,223,200,.45);box-shadow:0 12px 28px rgba(0,0,0,.45)}
+.src-card-snippet{color:#a9a290}
+.org-card{background:var(--card)}
+.org-sum{color:#a9a290}
+.org-badge{color:#7FC28A}
+.viewer-close{background:rgba(255,255,255,.08);color:#d3cbb8}
+.viewer-close:hover{background:rgba(255,255,255,.16);color:#fff}
+.vw-body,.vw-sec p,.vw-list{color:#cfc8b6}
+.vw-insp{background:rgba(200,164,106,.08);border-color:rgba(200,164,106,.22)}
+.char-card{background:var(--card)}
+.char-note{color:#a9a290}
+.arc-detail,.arc-ul{color:#cfc8b6}
+.arc-mys{background:rgba(200,164,106,.07);border-color:rgba(200,164,106,.2)}
+.arc-a{color:#b0a996}
+.arc-a .arc-qa{background:#5a5342;color:#F1EAD9}
