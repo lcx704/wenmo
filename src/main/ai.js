@@ -16,19 +16,41 @@ const SYS_ORGANIZE = `你是写作资料整理助手，服务对象是小说作�
 2) 再给几条可直接用在小说里的**灵感点**（能发展成设定、情节、人物、冲突的点子）。
 严格输出 JSON，不要多余文字、不要代码块：
 {"title":"资料卡标题","category":"从[神话传说,民俗风情,江湖宗门,历史制度,异能设定,描写素材]中选一个","tags":["标签1","标签2"],"summary":"2-3句概述","origin":"典籍出处/文献记载（一句话，简短，可留空）","folklore":["民俗说法1","民俗说法2","民俗说法3"],"points":["写作要点1","写作要点2","写作要点3"],"usage":"写作用法建议","inspiration":["小说灵感点1","小说灵感点2"]}
-folklore 至少 3 条（每条 20-60 字，写民间怎么说、怎么讲究）；inspiration 至少 2 条；points 3-5 条。`;
+folklore 至少 15 条（越多越好，每条 15-50 字；写民间怎么说、怎么讲究、各地差异、忌讳与口彩）；inspiration 至少 5 条；points 5-6 条。`;
 const VALID_CATS = ['神话传说', '民俗风情', '江湖宗门', '历史制度', '异能设定', '描写素材'];
 
-const SYS_DECONSTRUCT = `你是一位资深网文与文学写作导师。请拆解这本书/作品的写作方法，输出原创的分析讲解（不要复制原文）。
-严格输出 JSON，不要多余文字、不要代码块：
+const SYS_DECONSTRUCT_MAIN = `你是一位资深网文与文学写作导师。你要为新手作者拆解一部作品：讲清楚作者是怎么一步步把它写出来的。
+下面会给你联网搜索到的公开资料，请充分利用；资料未覆盖但你有把握的可以结合通识补充，拿不准的地方标注"（待核实）"。
+严格输出 JSON 对象，不要多余文字、不要代码块：
 {
-  "writingIdeas": ["写作思路1","写作思路2","写作思路3"],
-  "worldview": "世界观为什么这样设定：设定逻辑、服务于什么主题、对情节的推动",
-  "arcs": [{"name":"副本/卷名","summary":"讲了什么","meaning":"表达的意思","themeRelation":"与全书主题的关系"}],
-  "theme": "全书主题一句话",
-  "mindmap": {"name":"书名","children":[{"name":"分支1","children":[{"name":"子节点"}]},{"name":"分支2","children":[]}]}
+ "theme":"全书主题（一句话）",
+ "writingIdeas":["写作思路1","写作思路2","写作思路3","写作思路4"],
+ "worldview":"世界观设定逻辑：世界为何这样设定；地理/势力/规则/等级与主题和冲突的关系（200-400字）",
+ "characters":[{"name":"人物名（有字/别名则一并写出，如：萧驰野（字策安））","role":"身份/立场","note":"人物关系与性格弧光：为什么能惺惺相惜/对立"}],
+ "mysteries":["全书最让读者想搞清楚的核心疑问1","核心疑问2","核心疑问3","核心疑问4"],
+ "arcs":[{"name":"副本/卷名","gist":"一句话概括这一卷发生了什么"}],
+ "mindmap":{"name":"书名","children":[{"name":"分支","children":[{"name":"子节点"}]}]}
 }
-要求：arcs 给 3-6 个；mindmap 是对全书结构的树状概括，根节点为书名，3-5 个一级分支。`;
+要求：writingIdeas 4-6 条；characters 4-8 个；mysteries 至少 4 条（5-8 条更好）——把作品里读者最想弄明白的悬案、阴谋、伏笔、事件真相、人物关系深层原因逐条列出，**必须写出作品中的具体事件名/案件名/地点名/人物名**（如"××楼倒塌 / ××城疫病 / ××案 到底是谁的手笔""××到底为什么""A 和 B 为什么能惺惺相惜"），不要写空泛的问题；尽量覆盖不同副本；**若用户笔记里提出了具体问题，必须原样把这些提问列入 mysteries（一条都不能漏）**；arcs 按顺序给 3-8 个（长篇按卷/大副本切分）；mindmap 一级分支 3-5 个。`;
+
+const SYS_DECONSTRUCT_ARC = `你是资深网文写作导师。现在请把这部作品的其中一个副本/卷"讲透"。
+读者要能看懂：这一卷到底是怎么写的、发生了什么、有哪些谜团、答案是什么。
+严格输出 JSON 对象，不要多余文字、不要代码块：
+{
+ "detail":"副本详细拆解：按情节推进顺序，一步步讲清发生了什么、作者怎么埋线、怎么收束（400-800字）",
+ "keyMoments":["关键情节/转折1","关键情节/转折2"],
+ "mysteries":[{"q":"读者会问的核心疑问（如：××案到底为什么）","a":"答案与文中线索"}],
+ "characters":["本卷关键人物及其作用1"],
+ "meaning":"这一段表达的意思（主题层面的解读）",
+ "themeRelation":"与全书主题的关系"
+}
+要求：detail 要详尽（400-800字）；keyMoments 3-6 条；mysteries 2-4 对（该卷的核心疑问必须正面回答；实在没有可给 []）；characters 2-5 条。`;
+
+const SYS_DECONSTRUCT_QA = `你是资深网文写作导师。请逐一正面回答这本书读者最想弄清的核心疑问（悬案、阴谋、伏笔、人物关系的深层原因等）。
+要求：回答具体、讲清因果与作者埋的线索；人物用作品中的姓名/字/别名；拿不准的地方标注"（待核实）"，不要回避问题。
+严格输出 JSON 对象，不要多余文字、不要代码块：
+{"answers":[{"q":"原问题","a":"答案（80-250字，讲清因果与文中线索）"}]}
+answers 必须覆盖给出的每一个问题（含用户笔记里提出的具体问题），顺序一致，不得漏答。`;
 
 function stripFence(s) {
   return String(s || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
@@ -169,16 +191,54 @@ function demoOrganize(query) {
 
 function demoDeconstruct(title) {
   return {
-    writingIdeas: ['以层层递进的副本推进主线，每个副本解决一个阶段冲突（演示数据）',
-      '用信息差制造悬念，逐步揭示世界观',
-      '人物成长与世界观揭露同步，读者与主角一同认知世界'],
-    worldview: '世界观围绕核心矛盾搭建，力量体系与等级秩序服务于"谁能定义正义"这一主题，使冲突具有结构性而非偶然性。',
-    arcs: [
-      { name: '第一卷：入局', summary: '主角被迫进入规则体系', meaning: '建立秩序的压迫感', themeRelation: '引出"个体与体制"的主题' },
-      { name: '第二卷：破局', summary: '在规则内寻找缝隙', meaning: '展现规则的漏洞与代价', themeRelation: '深化主题冲突' },
-      { name: '第三卷：立局', summary: '重构或推翻旧秩序', meaning: '回答谁来制定规则', themeRelation: '完成主题收束' },
-    ],
     theme: '在既定的秩序中，个体如何寻找并定义自己的位置。',
+    writingIdeas: [
+      '以层层递进的副本推进主线，每个副本解决一个阶段冲突（演示数据）',
+      '用信息差制造悬念，逐步揭示世界观',
+      '人物成长与世界观揭露同步，读者与主角一起认知世界',
+      '每一卷都设置一个"核心疑问"，卷末给出解答，勾住读者继续读',
+    ],
+    worldview: '世界观围绕核心矛盾搭建：力量体系与等级秩序服务于"谁能定义正义"这一主题，使冲突具有结构性而非偶然性。地图/势力按"中央—地方—边缘"三层展开，主角的每次移动都对应一次认知升级（演示数据）。',
+    characters: [
+      { name: '主角', role: '破局者', note: '与搭档从互相试探到惺惺相惜：因同被体制碾压，立场相异却目标一致（演示数据）' },
+      { name: '搭档/对手', role: '掌局者', note: '看似对立，实为同一棋局的另一方；惺惺相惜来自智识与处境的对等（演示数据）' },
+      { name: '幕后之人', role: '执棋者', note: '操纵几大家族/势力，是许多悬案的总推手（演示数据）' },
+    ],
+    arcs: [
+      {
+        name: '第一卷：入局', gist: '主角被迫进入规则体系（演示数据）',
+        detail: '开卷先抛出一起看似偶发的案件，主角被卷入其中，被迫进入规则体系。作者用这一卷交代三件事：世界的秩序、主角的能力边界、以及"有人在大局里下棋"的暗示。卷末小案告破，却牵出更大的问号（演示数据）。',
+        keyMoments: ['开篇案件把主角卷进来', '主角第一次接触规则的漏洞与代价', '卷末真凶浮现，引出更大阴谋（演示数据）'],
+        mysteries: [
+          { q: '这一卷的案子到底是谁的手笔？', a: '看似偶发，实为幕后之人借刀试探主角（演示数据）' },
+          { q: '主角与搭档为何能惺惺相惜？', a: '两人同被体制碾压，立场相异却目标一致（演示数据）' },
+        ],
+        characters: ['主角：破局者', '搭档：看似对立实则同路人（演示数据）'],
+        meaning: '建立秩序的压迫感', themeRelation: '引出"个体与体制"的主题',
+      },
+      {
+        name: '第二卷：破局', gist: '在规则内寻找缝隙（演示数据）',
+        detail: '主角开始主动利用规则漏洞。作者用一连串小事件铺垫"旧案"的线索，并让对手的动机逐渐清晰。卷中安排一次重大的环境异变/灾祸，把各方势力逼到台前（演示数据）。',
+        keyMoments: ['主角利用规则反将一军', '环境异变/灾祸爆发，各方被迫摊牌', '旧案线索浮出水面（演示数据）'],
+        mysteries: [
+          { q: '这场灾祸到底是谁的手笔？', a: '指向幕后的执棋者，用以清洗异己（演示数据）' },
+          { q: '旧案为何迟迟不能翻案？', a: '因为牵涉到台面上的所有人（演示数据）' },
+        ],
+        characters: ['主角', '搭档', '幕后执棋者（隐）（演示数据）'],
+        meaning: '展现规则的漏洞与代价', themeRelation: '深化主题冲突',
+      },
+      {
+        name: '第三卷：立局', gist: '重构或推翻旧秩序（演示数据）',
+        detail: '终卷收束所有线索：旧案真相、幕后之人身份、主角的选择。作者让主角在"成为体制的一部分"与"掀桌子"之间做选择，并以代价收尾，让主题落地（演示数据）。',
+        keyMoments: ['幕后执棋者身份揭晓', '主角在妥协与掀桌之间抉择', '代价落地，主题收束（演示数据）'],
+        mysteries: [
+          { q: '幕后之人究竟是谁？', a: '竟是体系内最高的那个人——秩序本身就是阴谋（演示数据）' },
+          { q: '主角最后得到的是什么？', a: '不是胜利，而是定义自己位置的权利（演示数据）' },
+        ],
+        characters: ['主角', '搭档', '幕后执棋者（演示数据）'],
+        meaning: '回答谁来制定规则', themeRelation: '完成主题收束',
+      },
+    ],
     mindmap: { name: title || '全书', children: [
       { name: '世界观', children: [{ name: '力量体系' }, { name: '等级秩序' }] },
       { name: '主线副本', children: [{ name: '入局' }, { name: '破局' }, { name: '立局' }] },
@@ -187,7 +247,6 @@ function demoDeconstruct(title) {
   };
 }
 
-/* ---------- 联网搜索（Tavily 兼容） ---------- */
 async function webSearch(query) {
   const cfg = config.get();
   if (cfg.demoMode || !cfg.searchKey) {
@@ -248,35 +307,104 @@ async function organize(query, searchData) {
   const cfg = config.get();
   if (cfg.demoMode || !cfg.aiKey) return demoOrganize(query);
   const resultsText = (searchData.results || []).map((r, i) => `【${i + 1}】${r.title}\n${r.content}`).join('\n\n').slice(0, 8000);
-  const data = await callAI(SYS_ORGANIZE, `检索主题：${query}\n\n搜索结果：\n${resultsText}`, 2400);
+  const data = await callAI(SYS_ORGANIZE, `检索主题：${query}\n\n搜索结果：\n${resultsText}`, 4000);
   if (!data.title || !data.summary) throw new Error('整理结果缺少必要字段');
   let cat = VALID_CATS.includes(data.category) ? data.category : '其他';
-  const toList = (v) => (Array.isArray(v) ? v : []).slice(0, 12).map(String).filter(Boolean);
+  const toList = (v, max = 20) => (Array.isArray(v) ? v : []).slice(0, max).map(String).filter(Boolean);
   return {
     title: String(data.title).slice(0, 120), category: cat,
     tags: (data.tags || []).slice(0, 8).map(String),
     summary: String(data.summary).slice(0, 800),
     origin: String(data.origin || '').slice(0, 400),
-    folklore: toList(data.folklore || data.customs || data.folk),
-    points: toList(data.points),
+    folklore: toList(data.folklore || data.customs || data.folk, 24),
+    points: toList(data.points, 10),
     usage: String(data.usage || '').slice(0, 500),
-    inspiration: toList(data.inspiration || data.ideas),
+    inspiration: toList(data.inspiration || data.ideas, 10),
     demo: false,
   };
 }
 async function deconstruct(title, author, note) {
   const cfg = config.get();
   if (cfg.demoMode || !cfg.aiKey) return demoDeconstruct(title);
-  const data = await callAI(SYS_DECONSTRUCT,
-    `书名/作品：${title}\n作者：${author || '未知'}\n我的笔记或已知的设定片段：\n${(note || '').slice(0, 4000) || '（无，请基于通识做结构化分析框架）'}`, 2000);
-  if (!data.arcs || !data.mindmap) throw new Error('拆书结果缺少必要字段');
+
+  // ① 联网搜索相关资料（有搜索 Key 且未强制演示时）——世界观/地图/剧情/人物关系
+  let searchText = '';
+  if (cfg.searchKey && !cfg.demoMode) {
+    const queries = [
+      `${title} ${author || ''} 剧情解析 世界观 设定`,
+      `${title} 副本 剧情 详解 人物关系`,
+    ];
+    const all = [];
+    for (const q of queries) {
+      try {
+        const r = await webSearch(q);
+        if (r && r.results) all.push(...r.results);
+        if (all.length >= 10) break;
+      } catch (e) { /* 单次搜索失败不阻塞 */ }
+    }
+    const seen = new Set();
+    const uniq = all.filter((x) => { const k = (x.title || '') + '|' + (x.url || ''); if (seen.has(k)) return false; seen.add(k); return true; });
+    searchText = uniq.slice(0, 12).map((r, i2) => `【${i2 + 1}】${r.title}\n${(r.content || '').slice(0, 600)}`).join('\n\n').slice(0, 10000);
+  }
+
+  const ctx = `书名：${title}\n作者：${author || '未知'}\n用户笔记：${(note || '').slice(0, 2000) || '（无）'}\n\n联网搜索到的公开资料：\n${searchText || '（无联网结果，请依据你已掌握的作品内容作答；不确定处标注"（待核实）"）'}`;
+
+  // ② 整体分析
+  const base = await callAI(SYS_DECONSTRUCT_MAIN, ctx, 3200, 90000);
+  if (!base || !base.theme) throw new Error('拆书结果缺少必要字段');
+
+  const coreQs = (base.mysteries || []).slice(0, 10).map(String).filter(Boolean);
+
+  // ②b 逐个回答全书核心疑问
+  let coreQA = [];
+  if (coreQs.length) {
+    try {
+      const qaRes = await callAI(SYS_DECONSTRUCT_QA,
+        `${ctx}\n\n全书分析摘要：\n主题：${base.theme}\n世界观：${String(base.worldview || '').slice(0, 1000)}\n\n请逐一回答这些核心疑问：\n${coreQs.map((x, i) => `${i + 1}. ${x}`).join('\n')}`,
+        3000, 120000);
+      const arr = Array.isArray(qaRes) ? qaRes : (qaRes && (qaRes.answers || qaRes.items || qaRes.qa)) || [];
+      coreQA = (Array.isArray(arr) ? arr : []).slice(0, 10)
+        .map((x) => ({ q: String(x.q || ''), a: String(x.a || '') })).filter((x) => x.q && x.a);
+    } catch (e) { /* 问答失败不阻塞；副本里仍可能答到 */ }
+  }
+
+  const arcList = Array.isArray(base.arcs) ? base.arcs.slice(0, 8) : [];
+  const chars = (base.characters || []).slice(0, 10).map((c) => ({
+    name: String(c.name || ''), role: String(c.role || ''), note: String(c.note || '')
+  }));
+
+  // ③ 逐副本详解（并行）
+  const arcs = await Promise.all(arcList.map(async (a) => {
+    try {
+      const d = await callAI(SYS_DECONSTRUCT_ARC,
+        `${ctx}\n\n全书主题：${base.theme}\n世界观：${String(base.worldview || '').slice(0, 1200)}\n\n请专门拆解这个副本：${a.name}（${a.gist || ''}）`,
+        2600, 120000);
+      return {
+        name: String(a.name || ''), gist: String(a.gist || ''),
+        detail: String(d.detail || ''),
+        keyMoments: (d.keyMoments || []).slice(0, 8).map(String),
+        mysteries: (d.mysteries || []).slice(0, 6).map((m) => ({ q: String(m.q || ''), a: String(m.a || '') })).filter((m) => m.q),
+        characters: (d.characters || []).slice(0, 6).map(String),
+        meaning: String(d.meaning || ''),
+        themeRelation: String(d.themeRelation || ''),
+      };
+    } catch (e) {
+      return { name: String(a.name || ''), gist: String(a.gist || ''), detail: String(a.gist || ''), keyMoments: [], mysteries: [], characters: [], meaning: '', themeRelation: '' };
+    }
+  }));
+
   return {
-    writingIdeas: (data.writingIdeas || []).slice(0, 10).map(String),
-    worldview: String(data.worldview || ''),
-    arcs: (data.arcs || []).slice(0, 12).map((a) => ({ name: String(a.name || ''), summary: String(a.summary || ''), meaning: String(a.meaning || ''), themeRelation: String(a.themeRelation || '') })),
-    theme: String(data.theme || ''), mindmap: data.mindmap, demo: false,
+    theme: String(base.theme || ''),
+    writingIdeas: (base.writingIdeas || []).slice(0, 8).map(String),
+    worldview: String(base.worldview || ''),
+    characters: chars,
+    coreQA,
+    arcs,
+    mindmap: base.mindmap || {},
+    demo: false,
   };
 }
+
 async function testAI() {
   const cfg = config.get();
   if (cfg.demoMode || !cfg.aiKey) return { ok: true, demo: true, message: '离线演示模式，无需连接 AI' };

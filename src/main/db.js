@@ -29,7 +29,15 @@ async function init(userDataPath) {
     title TEXT NOT NULL, author TEXT DEFAULT '', genre TEXT DEFAULT '',
     writing_ideas TEXT DEFAULT '[]', worldview TEXT DEFAULT '',
     arcs TEXT DEFAULT '[]', theme TEXT DEFAULT '', mindmap TEXT DEFAULT '{}',
+    characters TEXT DEFAULT '[]',
     created_at TEXT NOT NULL)`);
+  // 兼容旧库：books 表没有 characters 列就补上
+  try {
+    const info = db.exec('PRAGMA table_info(books)');
+    const cols = info.length ? info[0].values.map((v) => v[1]) : [];
+    if (!cols.includes('characters')) db.run("ALTER TABLE books ADD COLUMN characters TEXT DEFAULT '[]'");
+    if (!cols.includes('qa')) db.run("ALTER TABLE books ADD COLUMN qa TEXT DEFAULT '[]'");
+  } catch (e) {}
   save();
   return { dbPath };
 }
@@ -86,10 +94,11 @@ function deleteReplacement(id) { db.run('DELETE FROM replacements WHERE id=?', [
 function listBooks() { return rows(db.prepare('SELECT id,title,author,genre,theme,created_at FROM books ORDER BY created_at DESC')); }
 function getBook(id) { const s = db.prepare('SELECT * FROM books WHERE id=?'); s.bind([id]); return rows(s)[0] || null; }
 function saveBook(p) {
-  db.run(`INSERT INTO books (title,author,genre,writing_ideas,worldview,arcs,theme,mindmap,created_at)
-          VALUES (?,?,?,?,?,?,?,?,?)`,
+  db.run(`INSERT INTO books (title,author,genre,writing_ideas,worldview,arcs,theme,mindmap,characters,qa,created_at)
+          VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
     [p.title, p.author || '', p.genre || '', JSON.stringify(p.writingIdeas || []), p.worldview || '',
-     JSON.stringify(p.arcs || []), p.theme || '', JSON.stringify(p.mindmap || {}), now()]);
+     JSON.stringify(p.arcs || []), p.theme || '', JSON.stringify(p.mindmap || {}),
+     JSON.stringify(p.characters || []), JSON.stringify(p.coreQA || p.qa || []), now()]);
   const id = db.exec('SELECT last_insert_rowid() AS id')[0].values[0][0];
   save(); return { id };
 }

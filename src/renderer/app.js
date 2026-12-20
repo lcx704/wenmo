@@ -320,7 +320,7 @@ $('#bkDeconstructBtn').onclick = async () => {
   const author = $('#bkAuthor').value.trim(), note = $('#bkNote').value;
   const btn = $('#bkDeconstructBtn'); btn.disabled = true; btn.textContent = 'AI 拆解中…';
   const box = $('#bookDetail');
-  box.innerHTML = `<div class="card panel"><div class="status loading"><span class="spinner"></span><span>AI 正在分析写作思路、世界观与副本结构，请稍候…</span></div></div>`;
+  box.innerHTML = `<div class="card panel"><div class="status loading"><span class="spinner"></span><span>AI 正在联网搜集资料并逐卷拆解（每卷都要讲透，约 30-90 秒），请稍候…</span></div></div>`;
   state.currentView = 'bookdetail'; switchView('bookdetail');
   const r = await window.api.deconstruct(title, author, note);
   btn.disabled = false; btn.textContent = '📖 开始拆解';
@@ -332,7 +332,8 @@ $('#bkDeconstructBtn').onclick = async () => {
   $('#bkBack2').onclick = () => { state.currentView = 'books'; switchView('books'); };
   $('#bkSave').onclick = async () => {
     const sv = await window.api.bookSave({ title, author, genre: '', writingIdeas: d.writingIdeas,
-      worldview: d.worldview, arcs: d.arcs, theme: d.theme, mindmap: d.mindmap });
+      worldview: d.worldview, characters: d.characters || [], arcs: d.arcs, theme: d.theme, mindmap: d.mindmap,
+      coreQA: d.coreQA || [] });
     if (sv.ok) { toast('拆书卡已保存'); renderBookList(); state.currentView = 'books'; switchView('books'); }
     else toast(sv.error, 'err');
   };
@@ -343,13 +344,23 @@ function renderBookDoc(d, withSave, book) {
   const author = (book && book.author) || $('#bkAuthor').value.trim() || '';
   const demoTag = d.demo ? '<div class="demoband">◈ 演示数据 · 未配置 AI Key，以下为预置分析</div>' : '';
   const ideas = (d.writingIdeas || []).map((x,i)=>`<div class="idea-item"><span class="idea-n">${String(i+1).padStart(2,'0')}</span><span>${esc(x)}</span></div>`).join('');
-  const arcs = (d.arcs || []).map((a,i)=>`<div class="arc-card"><div class="arc-head" data-arc="${i}">
+  const chars = (d.characters || []).length ? `<div class="doc-sec"><div class="doc-sec-h"><span class="doc-sec-mark">✦</span>人物关系 <small>为什么能惺惺相惜 / 对立</small></div>
+    <div class="char-grid">${d.characters.map(c=>`<div class="char-card"><div class="char-name">${esc(c.name)}${c.role?`<span class="char-role">${esc(c.role)}</span>`:''}</div><div class="char-note">${esc(c.note||'')}</div></div>`).join('')}</div></div>` : '';
+  const arcs = (d.arcs || []).map((a,i)=>{
+    const detail = a.detail || a.summary || '';
+    const km = (a.keyMoments || []).length ? `<div class="arc-block"><div class="arc-block-h">关键情节 · 转折</div><ul class="arc-ul">${a.keyMoments.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+    const mys = (a.mysteries || []).length ? `<div class="arc-block"><div class="arc-block-h">核心疑问 · 到底是怎么回事</div>${a.mysteries.map(m=>`<div class="arc-mys"><div class="arc-q"><span class="arc-qa">问</span>${esc(m.q)}</div><div class="arc-a"><span class="arc-qa">答</span>${esc(m.a)}</div></div>`).join('')}</div>` : '';
+    const ac = (a.characters || []).length ? `<div class="arc-block"><div class="arc-block-h">本卷关键人物</div><ul class="arc-ul">${a.characters.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+    return `<div class="arc-card"><div class="arc-head" data-arc="${i}">
       <span class="arc-idx">卷 ${String(i+1).padStart(2,'0')}</span><span class="arc-name">${esc(a.name)}</span><span class="arc-toggle">▾</span></div>
       <div class="arc-body">
-        <div class="arc-row"><b>讲了什么</b><span>${esc(a.summary)}</span></div>
-        <div class="arc-row"><b>表达的意思</b><span>${esc(a.meaning)}</span></div>
-        <div class="arc-row"><b>与主题的关系</b><span>${esc(a.themeRelation)}</span></div>
-      </div></div>`).join('');
+        ${a.gist ? `<div class="arc-gist">${esc(a.gist)}</div>` : ''}
+        ${detail ? `<div class="arc-block"><div class="arc-block-h">详细拆解 · 这一步是怎么写出来的</div><div class="arc-detail">${esc(detail)}</div></div>` : ''}
+        ${km}${mys}${ac}
+        ${a.meaning ? `<div class="arc-row"><b>表达的意思</b><span>${esc(a.meaning)}</span></div>` : ''}
+        ${a.themeRelation ? `<div class="arc-row"><b>与主题的关系</b><span>${esc(a.themeRelation)}</span></div>` : ''}
+      </div></div>`;
+  }).join('');
   const saveBar = withSave
     ? '<div class="doc-actions"><button class="btn btn-primary" id="bkSave">◈ 存入我的拆书卡</button><button class="btn btn-ghost" id="bkBack2">返回</button></div>'
     : '<div class="doc-actions"><button class="btn btn-ghost" id="bkBack3">返回</button></div>';
@@ -358,6 +369,8 @@ function renderBookDoc(d, withSave, book) {
     <div class="doc-theme"><span class="doc-label">全书主题 · THEME</span><p>${esc(d.theme)}</p></div>
     <div class="doc-sec"><div class="doc-sec-h"><span class="doc-sec-mark">✦</span>写作思路</div><div class="idea-list">${ideas}</div></div>
     <div class="doc-sec"><div class="doc-sec-h"><span class="doc-sec-mark">✦</span>世界观为何这样设定</div><p class="doc-prose">${esc(d.worldview)}</p></div>
+    ${(d.coreQA || []).length ? `<div class="doc-sec"><div class="doc-sec-h"><span class="doc-sec-mark">✦</span>全书核心疑问 <small>逐个讲清</small></div>${d.coreQA.map(x => `<div class="arc-mys"><div class="arc-q"><span class="arc-qa">问</span>${esc(x.q)}</div><div class="arc-a"><span class="arc-qa">答</span>${esc(x.a)}</div></div>`).join('')}</div>` : ''}
+    ${chars}
     <div class="doc-sec"><div class="doc-sec-h"><span class="doc-sec-mark">✦</span>副本拆解 <small>点击展开</small></div><div class="arc-list">${arcs}</div></div>
     <div class="doc-sec"><div class="doc-sec-h"><span class="doc-sec-mark">✦</span>全书思维导图</div><div class="mindmap">${mindmapHTML(d.mindmap, 0)}</div></div>
     ${saveBar}
@@ -371,12 +384,14 @@ function mindmapHTML(node, depth) {
 async function openBook(id) {
   const r = await window.api.bookGet(id); if (!r.ok) return toast(r.error, 'err');
   const b = r.data;
-  let ideas = [], arcs = [], mindmap = {};
+  let ideas = [], arcs = [], mindmap = {}, characters = [], coreQA = [];
   try { ideas = JSON.parse(b.writing_ideas || '[]'); } catch (e) {}
   try { arcs = JSON.parse(b.arcs || '[]'); } catch (e) {}
   try { mindmap = JSON.parse(b.mindmap || '{}'); } catch (e) {}
+  try { characters = JSON.parse(b.characters || '[]'); } catch (e) {}
+  try { coreQA = JSON.parse(b.qa || '[]'); } catch (e) {}
   const box = $('#bookDetail');
-  renderBookDoc({ theme:b.theme, writingIdeas:ideas, worldview:b.worldview, arcs, mindmap, demo:false }, false, b);
+  renderBookDoc({ theme:b.theme, writingIdeas:ideas, worldview:b.worldview, characters, coreQA, arcs, mindmap, demo:false }, false, b);
   $$('#bookDetail [data-arc]').forEach(h => h.onclick = () => h.parentElement.classList.toggle('open'));
   $('#bkBack3').onclick = () => { state.currentView = 'books'; switchView('books'); };
   state.currentView = 'bookdetail'; switchView('bookdetail');
