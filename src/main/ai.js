@@ -250,29 +250,62 @@ function demoDeconstruct(title) {
 async function webSearch(query) {
   const cfg = config.get();
   if (cfg.demoMode || !cfg.searchKey) {
-    return { demo: true, results: [
-      { title: `${query}——资料条目一`, url: '', content: `关于"${query}"的基础介绍与常见设定要素（离线演示数据）。` },
-      { title: `${query}——应用与案例`, url: '', content: `在创作中如何化用"${query}"的思路与示例（离线演示数据）。` },
-      { title: `${query}——延伸阅读`, url: '', content: `可进一步查阅的方向与关键词（离线演示数据）。` },
-    ] };
+    const demoTopics = [
+      ['基础介绍', `关于"${query}"的基础介绍、常见说法与基本要素（离线演示数据）。`],
+      ['历史渊源', `"${query}"的历史由来、典籍记载与演变脉络（离线演示数据）。`],
+      ['民俗说法', `民间关于"${query}"的口耳相传、老人讲的讲究（离线演示数据）。`],
+      ['地方差异', `"${query}"在不同地区的习俗差异与地方特色（离线演示数据）。`],
+      ['常见讲究', `与"${query}"相关的讲究、仪式与流程细节（离线演示数据）。`],
+      ['禁忌与口彩', `"${query}"相关的忌讳、禁忌与吉祥口彩（离线演示数据）。`],
+      ['相关传说', `"${query}"背后流传的民间传说与故事版本（离线演示数据）。`],
+      ['相关人物', `与"${query}"相关的历史人物、传说人物与典故（离线演示数据）。`],
+      ['文学形象', `"${query}"在文学作品、戏曲曲艺中的描写与形象（离线演示数据）。`],
+      ['写作素材', `把"${query}"化用进小说时可用的细节、道具与场景（离线演示数据）。`],
+      ['常见误区', `关于"${query}"常被弄混、误传的说法（离线演示数据）。`],
+      ['仪式流程', `"${query}"相关活动的时间、步骤与参与角色（离线演示数据）。`],
+      ['地域分布', `"${query}"主要的流传地域与代表地点（离线演示数据）。`],
+      ['现代演变', `"${query}"在当代的传承、变化与新解释（离线演示数据）。`],
+      ['延伸阅读', `继续查"${query}"可关注的关键词与方向（离线演示数据）。`],
+    ];
+    return { demo: true, results: demoTopics.map(([k, c]) => ({ title: `${query}——${k}`, url: '', content: c })) };
   }
+
   const url = String(cfg.searchEndpoint || 'https://api.tavily.com/search');
-  let resp;
-  try {
-    resp = await fetch(url, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ api_key: cfg.searchKey, query, search_depth: 'basic', max_results: 5 }),
-      signal: AbortSignal.timeout(20000),
-    });
-  } catch (e) { throw new Error('搜索请求失败，请检查网络'); }
-  if (!resp.ok) throw new Error(`搜索接口返回 ${resp.status}，请检查 API Key`);
-  let data; try { data = await resp.json(); } catch (e) { throw new Error('搜索结果解析失败'); }
-  const results = (data.results || []).map((r) => ({ title: r.title || '', url: r.url || '', content: (r.content || '').slice(0, 800) }));
+  const call = async (q, max, depth) => {
+    let resp;
+    try {
+      resp = await fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ api_key: cfg.searchKey, query: q, search_depth: depth, max_results: max }),
+        signal: AbortSignal.timeout(25000),
+      });
+    } catch (e) { throw new Error('搜索请求失败，请检查网络'); }
+    if (!resp.ok) throw new Error(`搜索接口返回 ${resp.status}，请检查 API Key`);
+    let data; try { data = await resp.json(); } catch (e) { throw new Error('搜索结果解析失败'); }
+    return (data.results || []).map((r) => ({ title: r.title || '', url: r.url || '', content: (r.content || '').slice(0, 800) }));
+  };
+
+  const results = [];
+  const seen = new Set();
+  const addAll = (arr) => {
+    for (const r of arr) {
+      const k = (r.url || r.title || '').trim() || (r.title + r.content);
+      if (seen.has(k)) continue;
+      seen.add(k); results.push(r);
+    }
+  };
+
+  // 主查询：直接要 15 条（advanced 深度，摘要更完整）
+  addAll(await call(query, 15, 'advanced'));
+  // 补充一路"民俗 / 背景"方向的检索，让结果更全面
+  try { addAll(await call(`${query} 民俗 传说 讲究 历史 背景`, 10, 'basic')); } catch (e) {}
+  // 仍不足 15 条时再补一路
+  if (results.length < 15) {
+    try { addAll(await call(`${query} 由来 典故 故事`, 10, 'basic')); } catch (e) {}
+  }
+
   return { demo: false, results };
 }
-
-/* ---------- 对外能力 ---------- */
-const REPLACE_STYLES = ['古风', '细腻', '克制', '现代'];
 
 function pickReplaceItems(raw) {
   // 兼容数组 [{...}] 与对象 {"items":[{...}]}
@@ -306,7 +339,7 @@ async function replace(original, style) {
 async function organize(query, searchData) {
   const cfg = config.get();
   if (cfg.demoMode || !cfg.aiKey) return demoOrganize(query);
-  const resultsText = (searchData.results || []).map((r, i) => `【${i + 1}】${r.title}\n${r.content}`).join('\n\n').slice(0, 8000);
+  const resultsText = (searchData.results || []).map((r, i) => `【${i + 1}】${r.title}\n${r.content}`).join('\n\n').slice(0, 20000);
   const data = await callAI(SYS_ORGANIZE, `检索主题：${query}\n\n搜索结果：\n${resultsText}`, 4000);
   if (!data.title || !data.summary) throw new Error('整理结果缺少必要字段');
   let cat = VALID_CATS.includes(data.category) ? data.category : '其他';
@@ -344,7 +377,7 @@ async function deconstruct(title, author, note) {
     }
     const seen = new Set();
     const uniq = all.filter((x) => { const k = (x.title || '') + '|' + (x.url || ''); if (seen.has(k)) return false; seen.add(k); return true; });
-    searchText = uniq.slice(0, 12).map((r, i2) => `【${i2 + 1}】${r.title}\n${(r.content || '').slice(0, 600)}`).join('\n\n').slice(0, 10000);
+    searchText = uniq.slice(0, 16).map((r, i2) => `【${i2 + 1}】${r.title}\n${(r.content || '').slice(0, 600)}`).join('\n\n').slice(0, 15000);
   }
 
   const ctx = `书名：${title}\n作者：${author || '未知'}\n用户笔记：${(note || '').slice(0, 2000) || '（无）'}\n\n联网搜索到的公开资料：\n${searchText || '（无联网结果，请依据你已掌握的作品内容作答；不确定处标注"（待核实）"）'}`;
