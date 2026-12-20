@@ -6,8 +6,9 @@
 const config = require('./config');
 
 const SYS_REPLACE = `你是中文写作教练。针对给定的词句，给出多条更生动、可直接使用且语义贴近原意的替换描写。
-严格输出 JSON 数组，不要多余文字、不要代码块：[{"style":"风格名","text":"替换后的描写","note":"一句用法说明"}]
-给出 4 条，风格覆盖：古风、细腻、克制、现代。每条 text 20-60 字。`;
+严格输出 JSON 对象，不要多余文字、不要代码块：
+{"items":[{"style":"风格名","text":"替换后的描写","note":"一句用法说明"}]}
+items 给 4 条，风格覆盖：古风、细腻、克制、现代（若已指定具体风格，则只给该风格 2-3 条）。每条 text 20-60 字。`;
 
 const SYS_ORGANIZE = `你是写作资料整理助手。把给定的搜索结果整理成一张可入库的写作素材卡。
 严格输出 JSON，不要多余文字、不要代码块：
@@ -29,13 +30,33 @@ function stripFence(s) {
   return String(s || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
 }
 function extractJson(raw) {
-  let s = stripFence(raw);
-  const a = s.indexOf('{') >= 0 ? s.indexOf('{') : s.indexOf('[');
-  const open = s[a];
-  const close = open === '{' ? '}' : ']';
-  const b = s.lastIndexOf(close);
-  if (a < 0 || b <= a) throw new Error('AI 返回结果格式异常');
-  return JSON.parse(s.slice(a, b + 1));
+  const s = stripFence(raw);
+  // 找到第一个 { 或 [（取更靠前者），再按括号配对扫描到完整 JSON 结束
+  // 这样数组 [{...},{...}] 和对象 {...} 都能正确截取，字符串里的括号也不会误切
+  let start = -1;
+  for (let i = 0; i < s.length; i++) { if (s[i] === '{' || s[i] === '[') { start = i; break; } }
+  if (start < 0) throw new Error('AI 返回结果格式异常，请重试');
+  const stack = []; let inStr = false, esc = false;
+  for (let i = start; i < s.length; i++) {
+    const ch = s[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (ch === '\\') esc = true;
+      else if (ch === '"') inStr = false;
+      continue;
+    }
+    if (ch === '"') { inStr = true; continue; }
+    if (ch === '{' || ch === '[') { stack.push(ch === '{' ? '}' : ']'); continue; }
+    if (ch === '}' || ch === ']') {
+      const want = stack.pop();
+      if (want !== ch) throw new Error('AI 返回结果格式异常，请重试');
+      if (stack.length === 0) {
+        try { return JSON.parse(s.slice(start, i + 1)); }
+        catch (e) { throw new Error('AI 返回结果格式异常，请重试'); }
+      }
+    }
+  }
+  throw new Error('AI 返回结果格式异常，请重试');
 }
 
 async function callAI(system, user, maxTokens = 1200) {
@@ -141,9 +162,11 @@ async function webSearch(query) {
 async function replace(original, style) {
   const cfg = config.get();
   if (cfg.demoMode || !cfg.aiKey) return demoReplace(original, style);
-  const data = await callAI(SYS_REPLACE, `原句：${original}\n目标风格：${style || '全部'}`, 1000);
-  if (!Array.isArray(data)) throw new Error('替换结果格式异常');
-  return data.slice(0, 8).map((x) => ({ style: String(x.style || ''), text: String(x.text || ''), note: String(x.note || '') })).filter((x) => x.text);
+  const raw = await callAI(SYS_REPLACE, `原句：${original}\n目标风格：${style || '全部'}`, 1000);
+  // 兼容两种返回：数组 [{...}] 或对象 {"items":[{...}]}
+  const list = Array.isArray(raw) ? raw : (raw && (raw.items || raw.list || raw.results || raw.replacements)) || null;
+  if (!Array.isArray(list)) throw new Error('替换结果格式异常，请重试');
+  return list.slice(0, 8).map((x) => ({ style: String(x.style || ''), text: String(x.text || ''), note: String(x.note || '') })).filter((x) => x.text);
 }
 async function organize(query, searchData) {
   const cfg = config.get();
