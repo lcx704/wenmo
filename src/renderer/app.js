@@ -8,7 +8,7 @@ const $$ = (s) => Array.from(document.querySelectorAll(s));
 const state = { cat: '全部', kw: '', materials: [], cats: [] };
 
 const CAT_COLORS = { '神话传说': '#7B4FA8', '民俗风情': '#C0392B', '江湖宗门': '#2C6E63',
-  '历史制度': '#8A6116', '异能设定': '#1B6E9C', '描写素材': '#B5476B', '其他': '#6C757D' };
+  '历史制度': '#8A6116', '异能设定': '#1B6E9C', '描写素材': '#B5476B', '写作技法': '#B06A2C', '其他': '#6C757D' };
 
 /* ---------- 通用 ---------- */
 let toastTimer;
@@ -112,7 +112,7 @@ function renderLibrary() {
   const box = $('#matList');
   if (!state.materials.length) {
     box.innerHTML = `<div class="empty"><div class="icon">📚</div><h3>还没有素材</h3>
-      <p>去「联网搜资料」搜一条并整理入库，或在设置里载入 12 条内置素材，也可以点右上角手动新增。</p></div>`;
+      <p>去「联网搜资料」搜一条并整理入库，或在设置里载入 45 条内置素材，也可以点右上角手动新增。</p></div>`;
     return;
   }
   box.innerHTML = `<div class="grid">${state.materials.map(m => {

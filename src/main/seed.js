@@ -27,11 +27,16 @@ function materials() {
       content: '细雨：如烟似雾，落在青石上洇开细小的深色斑点；暴雨：天地间挂起水幕，雷声碾过屋顶；夜雨：淅沥敲窗，把灯火泡得发软。写作用法：雨可烘托情绪——离愁用细雨，冲突用暴雨，孤寂用夜雨。' },
     { title: '描写素材：愣住的神态动作', category: '描写素材', tags: ['描写', '神态', '动作'], source: '内置语料',
       content: '细节可分三层：微表情（瞳孔骤缩、眉心跳了一下）、小动作（指尖顿住、茶盏停在半空）、心理（思绪像被拽住，呼吸慢半拍）。写作用法：根据人物性格选择——克制型用小动作，外放型用微表情。' },
+    // 写作技法（33 条）
+    ...require('./writing_tips').tips().map((t) => Object.assign({ category: '写作技法', source: '内置语料' }, t)),
   ];
 }
 function load(db) {
+  // 跳过已存在的同名素材，避免重复点「载入内置素材」产生重复
+  const existing = new Set((db.listMaterials('全部', '') || []).map((m) => m.title));
   let added = 0;
   for (const m of materials()) {
+    if (existing.has(m.title)) continue;
     db.createMaterial(m); added++;
   }
   return { count: added };
