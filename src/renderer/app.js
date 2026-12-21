@@ -33,7 +33,40 @@ function openViewer(html) { $('#viewerBody').innerHTML = html; $('#viewerMask').
 function closeViewer() { $('#viewerMask').classList.remove('show'); }
 $('#viewerClose').onclick = closeViewer;
 $('#viewerMask').onclick = (e) => { if (e.target === $('#viewerMask')) closeViewer(); };
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#viewerMask').classList.contains('show')) closeViewer(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if ($('#matReaderMask').classList.contains('show')) closeMatRead();
+  else if ($('#viewerMask').classList.contains('show')) closeViewer();
+});
+
+/* 素材阅读卡：点素材卡后以卡片形式展开全文阅读 */
+function closeMatRead() { $('#matReaderMask').classList.remove('show'); }
+function openMatRead(m) {
+  let tags = []; try { tags = JSON.parse(m.tags || '[]'); } catch (e) {}
+  const cat = m.category || '其他';
+  const paras = String(m.content || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
+  $('#matReaderBody').innerHTML = `<div class="rd-top">
+      <span class="rd-seal">${esc((cat || '素').slice(0, 1))}</span>
+      <div><div class="rd-kicker">写作素材卡 · ${esc(cat)}</div><div class="rd-title">${esc(m.title)}</div></div>
+    </div>
+    <div class="rd-tags">
+      <span class="tag" style="background:${CAT_COLORS[cat] || '#2C6E63'}">${esc(cat)}</span>
+      ${tags.map(t => `<span class="kw">#${esc(t)}</span>`).join('')}
+    </div>
+    <div class="rd-body">${paras.length ? paras.map(x => `<p>${esc(x)}</p>`).join('') : '<p class="rd-empty">（暂无正文）</p>'}</div>
+    <div class="rd-foot">
+      <span class="rd-src">${m.source ? '来源：' + esc(m.source) : ''}</span>
+      <div class="rd-actions">
+        <button class="btn btn-primary btn-sm" id="rdEditBtn">✎ 编辑此条</button>
+        <button class="btn btn-ghost btn-sm" id="rdCloseBtn">关闭</button>
+      </div>
+    </div>`;
+  $('#matReaderMask').classList.add('show');
+  $('#rdEditBtn').onclick = () => { closeMatRead(); openMatEdit(m.id); };
+  $('#rdCloseBtn').onclick = closeMatRead;
+}
+$('#matReaderClose').onclick = closeMatRead;
+$('#matReaderMask').onclick = (e) => { if (e.target === $('#matReaderMask')) closeMatRead(); };
 
 const TITLES = {
   home: ['首页', ''], library: ['素材库', '分类检索你的写作资料'], matedit: ['素材详情', '编辑一条写作素材'],
@@ -115,7 +148,7 @@ function renderLibrary() {
   const box = $('#matList');
   if (!state.materials.length) {
     box.innerHTML = `<div class="empty"><div class="icon">📚</div><h3>还没有素材</h3>
-      <p>去「联网搜资料」搜一条并整理入库，或在设置里载入 45 条内置素材，也可以点右上角手动新增。</p></div>`;
+      <p>去「联网搜资料」搜一条并整理入库，或在设置里载入 100 条内置素材，也可以点右上角手动新增。</p></div>`;
     return;
   }
   box.innerHTML = `<div class="grid">${state.materials.map(m => {
@@ -127,7 +160,10 @@ function renderLibrary() {
       <div class="foot">${tags.slice(0, 4).map(t => `<span class="kw">#${esc(t)}</span>`).join('')}</div>
     </div>`;
   }).join('')}</div>`;
-  $$('.mcard').forEach(c => c.onclick = () => openMatEdit(Number(c.dataset.id)));
+  $$('.mcard').forEach(c => c.onclick = () => {
+    const m = state.materials.find(x => x.id === Number(c.dataset.id));
+    if (m) openMatRead(m);
+  });
 }
 let searchTimer;
 $('#matSearch').oninput = async (e) => {

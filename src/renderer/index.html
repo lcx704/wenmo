@@ -33,9 +33,7 @@
       <div class="hero-b">
         <div class="hb-inner">
           <div class="hb-left">
-            <div class="hb-kicker">写 作 工 作 台 · 中 文 优 先 · 2 0 2 6 冬</div>
             <h2 class="hb-title">文墨灵泉</h2>
-            <p class="hb-sub">会拆书的 AI，懂留白的写作台。</p>
             <div class="hb-actions">
               <button class="hb-btn hb-solid" id="heroStartBtn">开始拆书</button>
               <button class="hb-btn hb-ghost" id="heroBookBtn">翻翻书架</button>
@@ -186,7 +184,7 @@
           <span class="hint" id="cfgStatus"></span>
         </div>
         <div class="divider"></div>
-        <div style="font-size:12px">示例素材　<button class="btn btn-ghost btn-sm" id="seedBtn">载入 45 条内置素材</button>
+        <div style="font-size:12px">示例素材　<button class="btn btn-ghost btn-sm" id="seedBtn">载入 100 条内置素材</button>
           <div class="hint">内容为通识性概述，非受版权原文。</div></div>
       </div>
     </section>
@@ -203,6 +201,13 @@
   <div class="viewer">
     <button class="viewer-close" id="viewerClose" title="关闭 (Esc)">✕</button>
     <div class="viewer-scroll" id="viewerBody"></div>
+  </div>
+</div>
+<!-- 素材阅读卡 -->
+<div class="reader-mask" id="matReaderMask">
+  <div class="reader-card" id="matReaderCard">
+    <button class="viewer-close" id="matReaderClose" title="关闭 (Esc)">✕</button>
+    <div class="reader-scroll" id="matReaderBody"></div>
   </div>
 </div>
 <script src="app.js"></script>

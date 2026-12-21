@@ -29,6 +29,8 @@ function materials() {
       content: '细节可分三层：微表情（瞳孔骤缩、眉心跳了一下）、小动作（指尖顿住、茶盏停在半空）、心理（思绪像被拽住，呼吸慢半拍）。写作用法：根据人物性格选择——克制型用小动作，外放型用微表情。' },
     // 写作技法（33 条）
     ...require('./writing_tips').tips().map((t) => Object.assign({ category: '写作技法', source: '内置语料' }, t)),
+    // 扩展素材（55 条，覆盖写作技法/神话/民俗/江湖/制度/异能/描写，合计 100 条）
+    ...require('./library_extra').extras().map((t) => Object.assign({ source: '内置语料' }, t)),
   ];
 }
 function load(db) {
