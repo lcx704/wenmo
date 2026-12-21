@@ -1,8 +1,0 @@
-{
-  "aiEndpoint": "https://api.deepseek.com/v1",
-  "aiKey": "sk-d39af9373d8b40b08c63e589aefdee44",
-  "model": "deepseek-chat",
-  "searchEndpoint": "https://api.tavily.com/search",
-  "searchKey": "tvly-17yRtB-aV7PFpB76pcAB06A6JYFLVBlQMV2fzU4B0ROJDafxu",
-  "demoMode": false
-}
