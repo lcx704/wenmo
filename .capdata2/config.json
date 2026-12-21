@@ -1,8 +1,0 @@
-{
-  "aiEndpoint": "https://api.deepseek.com/v1",
-  "aiKey": "",
-  "model": "deepseek-chat",
-  "searchEndpoint": "https://api.tavily.com/search",
-  "searchKey": "",
-  "demoMode": true
-}

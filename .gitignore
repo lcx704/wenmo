@@ -4,3 +4,5 @@ dist/
 .wcdata/
 *.log
 .wctest/
+.capdata2/
+_cap_search.js
