@@ -108,20 +108,18 @@
       <div class="page-head"><span class="ph-seal">笔</span><span class="ph-en">Rewrite · Describe</span><h2>描写替换</h2><p>一字一句，换一种笔法，便换一种气象</p></div>
       <div class="two-col">
         <div class="card panel">
-          <h2 class="panel-h"><span class="dot"></span>输入词句<span class="ph-num">壹 · INPUT</span></h2>
-          <div class="field"><label>原句 / 想替换的描写</label>
-            <input class="input" id="repOriginal" placeholder="如：他愣了一下 / 雨下得很大"></div>
-          <div class="field"><label>目标风格</label><select class="select" id="repStyle">
-            <option>全部</option><option>古风</option><option>细腻</option><option>克制</option><option>现代</option></select></div>
-          <button class="btn btn-primary" id="repGenBtn" style="width:100%">✨ 生成替换描写</button>
-          <div class="hint">每种风格至少给出 10 条；选「全部」一次给出古风/细腻/克制/现代四种风格。无 Key 时用演示数据。</div>
+          <h2 class="panel-h"><span class="dot"></span>输入词条<span class="ph-num">壹 · INPUT</span></h2>
+          <div class="field"><label>原词条（每行一个，可一次多个）</label>
+            <textarea class="textarea" id="repOriginal" style="min-height:96px" placeholder="如：他愣了一下&#10;雨下得很大"></textarea></div>
+          <button class="btn btn-primary" id="repGenBtn" style="width:100%">✨ 生成替换</button>
+          <div class="hint">每个词条都按「替换词 · 替换句 · 代入情景」三部分给出：替换词 40 个以上、替换句 15 句以上、代入情景 15 条以上。无 Key 时用演示数据。</div>
           <div class="divider"></div>
           <h2 class="panel-h"><span class="dot" style="background:var(--cinnabar)"></span>我的收藏<span class="ph-num">叁 · SAVED</span></h2>
           <div id="repFavList"></div>
         </div>
         <div class="card panel">
           <h2 class="panel-h"><span class="dot"></span>替换结果<span class="ph-num">贰 · RESULT</span></h2>
-          <div id="repResult"><div class="empty"><div class="icon">✍️</div><h3>等待输入</h3><p>左边输入一句描写，AI 会给出多种风格的替换写法。</p></div></div>
+          <div id="repResult"><div class="empty"><div class="icon">✍️</div><h3>等待输入</h3><p>左边输入词条，AI 会按「替换词 · 替换句 · 代入情景」三部分给出替换写法。</p></div></div>
         </div>
       </div>
     </section>

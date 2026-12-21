@@ -222,33 +222,42 @@ async function renderFavs() {
 }
 $('#repGenBtn').onclick = async () => {
   const original = $('#repOriginal').value.trim();
-  if (!original) return toast('请先输入要替换的词句', 'err');
-  const style = $('#repStyle').value;
+  if (!original) return toast('请先输入要替换的词条', 'err');
   const btn = $('#repGenBtn'), box = $('#repResult');
   btn.disabled = true; btn.textContent = '生成中…';
-  box.innerHTML = '<div class="status loading"><span class="spinner"></span><span>AI 正在构思多种写法…</span></div>';
-  const r = await window.api.repGen(original, style);
-  btn.disabled = false; btn.textContent = '✨ 生成替换描写';
+  box.innerHTML = '<div class="status loading"><span class="spinner"></span><span>AI 正在整理替换词、替换句与代入情景…</span></div>';
+  const r = await window.api.repGen(original);
+  btn.disabled = false; btn.textContent = '✨ 生成替换';
   if (!r.ok) { box.innerHTML = `<div class="status error">⚠ ${esc(r.error)}<br>输入已保留，可检查设置后重试。</div>`; return toast(r.error, 'err'); }
-  const demoTag = r.data.some(x => x.demo) ? ' · ⚠ 演示数据（未配置 AI Key）' : '';
-  // 按风格分组（全部风格时会有 4 组）
-  const groups = [], gmap = new Map();
-  r.data.forEach((x, i) => {
-    const k = x.style || '其他';
-    if (!gmap.has(k)) { const g = { style: k, items: [] }; gmap.set(k, g); groups.push(g); }
-    gmap.get(k).items.push({ x, i });
-  });
-  box.innerHTML = `<div class="hint" style="margin-bottom:12px">共 ${r.data.length} 条${demoTag}</div>` +
-    groups.map(g => `<div class="rep-group">
-      <div class="rep-group-h"><span>${esc(g.style)}</span><em>${g.items.length} 条</em></div>
-      <div class="result-list">${g.items.map(({ x, i }) => `<div class="result-item">
-        <div class="text">${esc(x.text)}</div>
-        <div class="note">${esc(x.note || '')}</div>
-        <button class="btn btn-ghost btn-sm" data-fav="${i}" style="margin-top:9px">⭐ 收藏入库</button>
-      </div>`).join('')}</div></div>`).join('');
+  const list = Array.isArray(r.data) ? r.data : [];
+  if (!list.length) { box.innerHTML = '<div class="status error">⚠ 没有返回结果，请重试</div>'; return; }
+  const demoTag = list.some(x => x.demo) ? ' · ⚠ 演示数据（未配置 AI Key）' : '';
+  box.innerHTML = `<div class="hint" style="margin-bottom:12px">共 ${list.length} 个词条${demoTag}</div>` + list.map((item, i) => {
+    const words = item.words || [], sentences = item.sentences || [], scenes = item.scenes || [];
+    return `<div class="rep-doc">
+      <div class="rep-doc-h"><span class="rep-doc-tag">原词条</span><span class="rep-doc-word">${esc(item.word || '')}</span></div>
+      <div class="rep-part">
+        <div class="rep-part-h"><span class="rep-part-mark">壹</span>替换词<em>${words.length} 个</em></div>
+        <div class="rep-words">${words.map(w => esc(w)).join('、')}</div>
+      </div>
+      <div class="rep-part">
+        <div class="rep-part-h"><span class="rep-part-mark">贰</span>替换句<em>${sentences.length} 句</em></div>
+        <ol class="rep-ol">${sentences.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+      </div>
+      <div class="rep-part">
+        <div class="rep-part-h"><span class="rep-part-mark">叁</span>代入情景<em>${scenes.length} 条</em></div>
+        <ol class="rep-ol">${scenes.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+      </div>
+      <button class="btn btn-ghost btn-sm rep-fav" data-fav="${i}">⭐ 收藏入库</button>
+    </div>`;
+  }).join('');
   $$('#repResult [data-fav]').forEach(b => b.onclick = async () => {
-    const x = r.data[Number(b.dataset.fav)];
-    const rr = await window.api.repSave({ original, style: x.style, result: x.text, note: x.note });
+    const item = list[Number(b.dataset.fav)];
+    const w = item.words || [], se = item.sentences || [], sc = item.scenes || [];
+    const text = '【替换词】' + w.join('、') + '\n【替换句】\n' + se.map((x, k) => (k + 1) + '. ' + x).join('\n') +
+      '\n【代入情景】\n' + sc.map((x, k) => (k + 1) + '. ' + x).join('\n');
+    const rr = await window.api.repSave({ original: item.word || original, style: '替换词·替换句·代入情景', result: text,
+      note: `共 ${w.length} 词 / ${se.length} 句 / ${sc.length} 情景` });
     if (rr.ok) { toast('已收藏'); renderFavs(); } else toast(rr.error, 'err');
   });
 };

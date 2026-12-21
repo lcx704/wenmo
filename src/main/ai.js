@@ -5,10 +5,14 @@
  */
 const config = require('./config');
 
-const SYS_REPLACE = `你是中文写作教练。针对给定的词句，给出多条更生动、可直接使用且语义贴近原意的替换描写，全部写成指定的目标风格。
+const SYS_REPLACE = `你是中文写作教练。用户给出一个描写用的词条（描写神态、动作、心理、外貌或场景的词/短句），请围绕它的核心语义，按"替换词 — 替换句 — 代入情景"三部分给出可直接使用的替换写法，帮写作者避开重复用词、写得生动。
 严格输出 JSON 对象，不要多余文字、不要代码块：
-{"items":[{"style":"风格名","text":"替换后的描写","note":"一句用法说明"}]}
-items 至少给出 10 条（10-12 条佳），style 统一填指定的目标风格；每条 text 20-60 字，彼此措辞与意象要有明显差异，不要重复；note 用一句话说明这条例子的特点。`;
+{"word":"原词条","words":["替换词1","替换词2"],"sentences":["替换句1","替换句2"],"scenes":["代入情景1","代入情景2"]}
+要求：
+1) words：至少 40 个，彼此不重复；既要有单字（如"怔""滞""顿""僵"），也要有双字词、四字短语和短句（如"微微一顿""半晌无言""定在原地""一时怔住"），可直接替换原词条；
+2) sentences：至少 15 句，每句 8-25 字，可独立成句使用，句式与角度要有差异（动作、生理反应、心理、时间感受、旁观视角等），不要都套同一个模板；
+3) scenes：至少 15 条，每条 20-45 字，是带人物（他/她）与具体情境的完整描写（这个神态/动作放进具体场景，有前因或细节），彼此场景不同；
+4) 三部分语义都贴近原词条，但表达、意象、句式要多样化；words 只用顿号分隔的条目本身，不要带序号。`;
 
 const SYS_ORGANIZE = `你是写作资料整理助手，服务对象是小说作者（尤其同人文与网文作者）。把给定的搜索结果整理成一张有启发的写作素材卡。
 写作要求：
@@ -114,62 +118,52 @@ async function callAI(system, user, maxTokens = 1200, timeoutMs = 40000) {
 }
 
 /* ---------- 演示数据（无 Key / 断网时保证可演示） ---------- */
-function demoReplace(original, style) {
-  const map = {
-    '古风': [
-      `${original}，只见他眉心微蹙，指尖在袖中轻轻一顿，半晌方抬眼。`,
-      `${original}，他怔了片刻，目光沉沉落向案上那盏冷茶。`,
-      `${original}，那人立时收了笑，垂眸不语，袖底手指却缓缓攥紧。`,
-      `${original}，他似被这句话定在原地，半晌才低声道了句"知道了"。`,
-      `${original}，他脚步一顿，凝眸望向来人，眸底掠过一丝不易察觉的惊色。`,
-      `${original}，周遭仿佛静了一瞬，连灯花也似顿了顿。`,
-      `${original}，他抬手将茶盏搁下，动作慢得近乎郑重。`,
-      `${original}，他眉峰微动，旋即敛了神色，仿佛方才那一瞬只是错觉。`,
-      `${original}，他背过身去，半晌方长吁一口气。`,
-      `${original}，他沉默良久，终是撩袍落座，未置一词。`,
-    ],
-    '细腻': [
-      `${original}——那一瞬像有细小的针扎在心口，呼吸不由得慢了半拍。`,
-      `${original}，他愣在那里，思绪像被什么轻轻拽住，久久没能收回。`,
-      `${original}，脑子里嗡的一声，周遭的声音都退得很远。`,
-      `${original}，他下意识地屏住了呼吸，连指尖都微微发凉。`,
-      `${original}，心头像被人轻轻按了一下，说不清是惊是涩。`,
-      `${original}，他的目光空了一瞬，像有句话到了嘴边又咽了回去。`,
-      `${original}，那一瞬他的心跳漏了一拍，耳畔只剩自己的呼吸声。`,
-      `${original}，他眨了眨眼，仿佛在确认自己没有听错。`,
-      `${original}，他攥着衣角的手不自觉地收紧，喉咙有些发干。`,
-      `${original}，他垂下头，睫毛轻颤，把那点慌乱悄悄藏好了。`,
-    ],
-    '克制': [
-      `${original}。他没有立刻开口，只是安静地垂下眼。`,
-      `${original}，短暂的停顿后，他恢复了神色，仿佛什么都没发生。`,
-      `${original}。他顿了一下，没有立刻接话，视线仍落在方才那处。`,
-      `${original}，他沉默了一息，才淡淡地说"嗯"。`,
-      `${original}，他面色未改，只把手中的杯盏放回了原处。`,
-      `${original}，他没有追问，只是简单点了点头。`,
-      `${original}，他收拾好情绪，像整理了一下衣襟那样自然。`,
-      `${original}，他看了那人一眼，什么也没说。`,
-      `${original}，他把所有的话压回了喉咙里。`,
-      `${original}，半晌，他才不紧不慢地吐出两个字："继续。"`,
-    ],
-    '现代': [
-      `${original}，脑子当场卡壳，半天没接上话。`,
-      `${original}，随即干笑一声，把话题岔了过去。`,
-      `${original}，他整个人都定住了，脑子里"嗡"地一声。`,
-      `${original}，他愣了两秒才反应过来，脱口而出一句"啊？"。`,
-      `${original}，手一抖，差点把手机摔了。`,
-      `${original}，空气突然安静下来，谁也没先开口。`,
-      `${original}，他下意识地揉了揉眼睛，怀疑自己看错了。`,
-      `${original}，他张了张嘴，最后只憋出一句"不是吧"。`,
-      `${original}，他站在原地，脑子里的进度条转了半天。`,
-      `${original}，他眨眨眼，慢慢消化了一下这句话的意思。`,
-    ],
-  };
-  const styles = style && style !== '全部' ? [style] : Object.keys(map);
-  const out = [];
-  for (const st of styles) (map[st] || []).forEach((text) => out.push({ style: st, text, note: `用于表现"${original}"的${st}笔法（演示数据）`, demo: true }));
-  return out;
+function demoReplace(original) {
+  const words = [
+    '懵', '滞', '顿', '僵', '定', '怔', '痴', '愕', '慌', '恍', '愣', '呆',
+    '失神', '发懵', '木然', '茫然', '怔忡', '错愕', '惊诧', '恍惚', '僵住', '滞住',
+    '顿住', '定住', '痴愣', '惊怔', '恍神', '微微一怔', '微微一顿', '微微发懵', '稍稍呆滞',
+    '愣住了', '顿了顿', '僵了僵', '走了神', '失了神', '微微一僵', '猛地一僵', '眸光一滞',
+    '神色一凝', '指尖微顿', '脚步顿住', '身形一僵', '呼吸一滞', '一时怔住', '一时恍惚',
+    '愣在当场', '定在原地', '僵在原地', '半晌无言',
+  ];
+  const sentences = [
+    '半晌没回过神来。',
+    '到了嘴边的话竟忘了说。',
+    '脑海里空了片晌。',
+    '手上的动作无端顿住。',
+    '抬眸的动作忽然停在半空。',
+    '周身的声响忽然退得很远。',
+    '心口轻轻一颤，整个人随之停住。',
+    '仿佛没听真切，又仿佛难以置信。',
+    '视线胶在对方身上，久久没有移开。',
+    '喉咙微微发紧，先自停在了原地。',
+    '满心都是错愕，一时不知如何反应。',
+    '动作先于意识停了下来。',
+    '眼尾飞快闪过一丝惊诧。',
+    '整副反应都慢了半拍。',
+    '半晌才找回自己的声音。',
+  ];
+  const scenes = [
+    '听罢这话，他指尖微微一顿，竟半晌忘了开口。',
+    '她脚步蓦地停住，抬眼时眼底已闪过一丝惊诧。',
+    '心口无端一缩，整个人直直停在了原地。',
+    '片刻失神，指间的茶盏险些翻倒。',
+    '眉尖微微蹙起，神色间难得露出几分恍惚。',
+    '呼吸骤然一停，隔了好久才堪堪回神。',
+    '短短一句话，竟让他如遭重击，定定立在原地。',
+    '眸光猛地一收，再开口时声音都沉了几度。',
+    '她耳根悄悄发烫，整个人都停在了当场。',
+    '心跳无端漏了半拍，脑海里霎时一片空白。',
+    '他动作微微一顿，望向她的目光柔了好几分。',
+    '半天没反应过来，只怔怔地望着对方。',
+    '指尖泛着凉意，明明站在平地，却像踩进了冰窟。',
+    '他静默了半晌，才慢慢抬眼望向她。',
+    '那一瞬间，周遭所有声响都离他远去。',
+  ];
+  return { word: String(original || ''), words, sentences, scenes, demo: true };
 }
+
 function demoOrganize(query) {
   return {
     title: `${query} · 写作资料卡（演示）`, category: '民俗风情',
@@ -307,33 +301,41 @@ async function webSearch(query) {
   return { demo: false, results };
 }
 
-function pickReplaceItems(raw) {
-  // 兼容数组 [{...}] 与对象 {"items":[{...}]}
-  const list = Array.isArray(raw) ? raw : (raw && (raw.items || raw.list || raw.results || raw.replacements)) || null;
-  if (!Array.isArray(list)) return [];
-  return list.map((x) => ({ style: String(x.style || ''), text: String(x.text || ''), note: String(x.note || '') })).filter((x) => x.text);
+function normReplace(raw, term) {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  const arr = (v) => (Array.isArray(v) ? v : []).map((x) => String(x == null ? '' : x).trim()).filter(Boolean);
+  return {
+    word: String(r.word || term || ''),
+    words: arr(r.words || r.replaceWords || r.wordList || r.替换词),
+    sentences: arr(r.sentences || r.replaceSentences || r.sentenceList || r.替换句),
+    scenes: arr(r.scenes || r.situations || r.contexts || r.代入情景),
+  };
 }
 
-async function replaceForStyle(original, st) {
-  let best = [];
+async function replaceOne(term) {
+  let best = null;
+  const size = (x) => (x ? x.words.length + x.sentences.length + x.scenes.length : -1);
   for (let attempt = 0; attempt < 2; attempt++) {
-    const tip = attempt === 0 ? '' : '\n注意：上一次条数不足，这次必须给足至少 10 条，且彼此不重复。';
-    const raw = await callAI(SYS_REPLACE, `原句：${original}\n目标风格：${st}${tip}`, 3000, 90000);
-    const list = pickReplaceItems(raw);
-    if (list.length > best.length) best = list;
-    if (best.length >= 10) break;
+    const tip = attempt === 0 ? '' : '\n注意：上一次数量不足，这次必须给足：words 至少 40 个、sentences 至少 15 句、scenes 至少 15 条，且彼此不重复、不套同一模板。';
+    const raw = await callAI(SYS_REPLACE, `原词条：${term}${tip}`, 4000, 120000);
+    const cur = normReplace(raw, term);
+    if (!best || size(cur) > size(best)) best = cur;
+    if (best.words.length >= 40 && best.sentences.length >= 15 && best.scenes.length >= 15) break;
   }
-  return best.slice(0, 14).map((x) => ({ style: x.style || st, text: x.text, note: x.note }));
+  return best;
 }
 
-async function replace(original, style) {
+function splitTerms(text) {
+  return String(text || '').split(/\n+|；|;/).map((x) => x.trim()).filter(Boolean).slice(0, 6);
+}
+
+async function replace(original) {
   const cfg = config.get();
-  if (cfg.demoMode || !cfg.aiKey) return demoReplace(original, style);
-  const wantAll = !style || style === '全部';
-  const styles = wantAll ? REPLACE_STYLES : [style];
-  const arrays = await Promise.all(styles.map((st) => replaceForStyle(original, st)));
-  const out = [].concat(...arrays);
-  if (!out.length) throw new Error('替换结果格式异常，请重试');
+  const terms = splitTerms(original);
+  if (!terms.length) throw new Error('请输入要替换的词条');
+  if (cfg.demoMode || !cfg.aiKey) return terms.map((t) => demoReplace(t));
+  const out = await Promise.all(terms.map(async (t) => Object.assign({}, await replaceOne(t), { demo: false })));
+  if (!out.some((x) => x.words.length || x.sentences.length || x.scenes.length)) throw new Error('替换结果格式异常，请重试');
   return out;
 }
 async function organize(query, searchData) {

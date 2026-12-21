@@ -501,3 +501,25 @@ body{
   justify-content:space-between;gap:12px;flex-wrap:wrap}
 .rd-src{font-size:11.5px;color:var(--muted);letter-spacing:.5px}
 .rd-actions{display:flex;gap:8px;margin-left:auto}
+
+/* ===== 描写替换：替换词 / 替换句 / 代入情景 三段式结果 ===== */
+.rep-doc{background:#171614;border:1px solid var(--line);border-radius:10px;padding:18px 20px 16px;margin-bottom:16px}
+.rep-doc-h{display:flex;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:1px dashed var(--line);margin-bottom:4px}
+.rep-doc-tag{flex-shrink:0;font-size:10px;letter-spacing:2px;color:var(--ochre);border:1px solid rgba(200,164,106,.42);border-radius:3px;padding:2px 6px}
+.rep-doc-word{font-family:var(--serif);font-size:19px;color:var(--ink-d);letter-spacing:1px;line-height:1.4}
+.rep-part{margin-top:14px}
+.rep-part-h{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-size:15px;color:var(--ink-d);
+  letter-spacing:2px;margin-bottom:8px}
+.rep-part-mark{width:20px;height:20px;display:grid;place-items:center;border-radius:3px;background:var(--cinnabar);
+  color:#fff;font-family:var(--font);font-size:11px;letter-spacing:0;font-weight:600}
+.rep-part-h em{font-style:normal;font-size:11px;color:var(--muted);letter-spacing:0;font-family:var(--font)}
+.rep-words{font-family:var(--serif);font-size:14.5px;line-height:2;color:#d8d1bf;letter-spacing:.5px;text-align:justify;
+  word-break:break-word}
+.rep-ol{margin:0;padding-left:22px;font-family:var(--serif);font-size:14.5px;line-height:1.95;color:#d8d1bf}
+.rep-ol li{margin-bottom:3px;padding-left:2px}
+.rep-ol li::marker{color:var(--muted);font-size:12px}
+.rep-fav{margin-top:12px}
+
+#repFavList .result-item .text{white-space:pre-wrap}
+
+#repFavList .result-item .text{white-space:pre-wrap}
