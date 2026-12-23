@@ -32,6 +32,20 @@ npm start
 - 桌面快捷方式「文墨灵泉」（开始菜单也有），带 `--disable-gpu --no-sandbox` 参数。
 - `启动应用.bat`（GBK 编码，避免中文 cmd 乱码）同样带参数启动免安装版。
 
+## 手机版（Android 独立安装包 APK）
+
+- 产物：`dist/文墨灵泉-android-v3.2.0.apk`（约 166 KB，minSdk 23 / Android 6.0+）。
+- 它**不是手机浏览器网页**：是一个自带 WebView 的独立 App，界面、100 条内置素材全部打进 APK，装好点图标即用（离线可看素材/玩演示）。
+- 原理：`web/`（手机版前端，复用桌面版 `src/renderer` + `src/main/ai.js`）→ 复制进 `mobile/android/assets/www` → 用 Android build-tools 的 aapt2/d8/zipalign/apksigner 手工打包签名，**不需要 Android Studio / Gradle**。
+- 重新生成：
+  ```bash
+  node scripts/build-web.js        # 由桌面源码生成 web/
+  python scripts/build-apk.py      # 生成并签名 dist/文墨灵泉-android-v3.2.0.apk
+  ```
+  依赖放在工作区 `android-sdk/`（build-tools r29 + platform 33 的 android.jar）与本机 JDK（默认 Android Studio 自带 JDK 8）。
+- 手机端数据存 App 本地（WebView localStorage），与电脑版不互通；AI Key 在 App 内「设置」填写，只存本机（DeepSeek/Tavily 的跨域头允许 WebView 直连）。
+- 发布到 GitHub 的步骤与下载链接格式见 `docs/07_GitHub发布指南.md`；`dist/github-release/` 已放好要上传的 APK / Windows 安装包 / 校验和 / Release 说明。
+
 ## 文档索引
 | 文件 | 内容 |
 |---|---|
@@ -41,6 +55,7 @@ npm start
 | docs/04_演示视频脚本.md | 演示脚本（提交物3） |
 | docs/05_完成度对照表.md | 完成度+自检 |
 | docs/06_作品说明文档.md | 作品说明十板块（提交物5） |
+| docs/07_GitHub发布指南.md | Android APK 与 GitHub Release 发布步骤 |
 | docs/迭代记录/ | 四轮迭代记录 |
 
 ## 截图

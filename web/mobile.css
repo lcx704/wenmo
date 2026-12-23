@@ -1,0 +1,147 @@
+/* ============================================================
+   mobile.css —— 手机端适配（仅手机网页版 / PWA 加载）
+   思路：≤ 900px 时导航换行可横滑、双栏改单栏、留白收紧、
+   弹层贴边、首页长卷与书架等比缩小。
+   ============================================================ */
+@media (max-width: 900px) {
+  html, body { height: 100%; }
+  body { overflow: hidden; -webkit-text-size-adjust: 100%; }
+  .app { height: 100dvh; }
+
+  /* ---- 顶部导航：两行（品牌行 + 可横滑的导航行） ---- */
+  .topnav { height: auto; min-height: 54px; padding: 8px 12px 0; flex-wrap: wrap; row-gap: 0; }
+  .brand { gap: 8px; }
+  .brand .seal { width: 34px; height: 34px; font-size: 19px; }
+  .brand-text h1 { font-size: 19px; letter-spacing: 2px; }
+  .brand-text small { display: none; }
+  .topnav-right { gap: 4px; }
+  .icon-btn { padding: 6px; font-size: 15px; }
+  .nav { order: 3; width: 100%; height: auto; overflow-x: auto; gap: 0; justify-content: space-between;
+    border-top: 1px solid rgba(232,223,200,.08); margin-top: 6px; padding: 2px 0 4px; -webkit-overflow-scrolling: touch; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-item { min-width: 56px; padding: 6px 4px; flex: 1 0 auto; }
+  .nav-item .nav-cn { font-size: 13px; letter-spacing: 0; }
+  .nav-item .nav-en { display: none; }
+  .nav-item.active::after { bottom: 1px; width: 18px; height: 2px; }
+  .settings-link .nav-cn { font-size: 12px; }
+
+  /* ---- 内页页眉 ---- */
+  .page-head { margin: 16px 14px 12px; padding: 4px 0 12px 50px; }
+  .page-head .ph-seal { width: 38px; height: 38px; font-size: 18px; }
+  .page-head::after { left: 50px; width: 36px; }
+  .page-head .ph-en { font-size: 9px; letter-spacing: 2px; }
+  .page-head h2 { font-size: 21px; letter-spacing: 3px; }
+  .page-head p { font-size: 12px; letter-spacing: 0; }
+
+  /* ---- 布局：双栏 → 单栏；留白收紧 ---- */
+  .two-col { grid-template-columns: 1fr; gap: 12px; margin: 0 12px; }
+  .panel { padding: 15px 14px; margin: 0 12px; }
+  .two-col .panel { padding: 15px 14px; }
+  .card { border-radius: 10px; }
+  .chips { margin: 0 12px 12px; gap: 6px; }
+  .chip { padding: 6px 10px; font-size: 12px; }
+  .toolbar { flex-wrap: wrap; margin: 0 12px 12px; gap: 8px; }
+  .toolbar .search { flex: 1 1 100%; max-width: none; }
+  .stat-line { margin-left: 0; font-size: 11.5px; }
+  .grid { grid-template-columns: 1fr; gap: 10px; margin: 0 12px; }
+  .article { padding: 16px 14px; }
+  .divider { margin: 14px 0; }
+  .hint { font-size: 11px; }
+  .btn { padding: 9px 13px; font-size: 13px; }
+  .btn-sm { padding: 7px 10px; font-size: 12px; }
+
+  /* ---- 首页：水墨长卷 Hero ---- */
+  .hero-b { min-height: 0; padding: 30px 18px 78px; }
+  .hb-inner { flex-direction: column; align-items: flex-start; gap: 22px; }
+  .hb-title { font-size: clamp(60px, 16vw, 104px); letter-spacing: .04em; }
+  .hb-actions { margin-top: 26px; gap: 10px; }
+  .hb-btn { padding: 10px 22px; font-size: 13px; }
+  .hb-poem { flex-direction: row; align-items: flex-end; gap: 14px; padding-top: 0; }
+  .hb-poem-lines { gap: 14px; }
+  .hb-poem-lines span { font-size: 21px; letter-spacing: .24em; }
+  .hb-poem-lines span:last-child { padding-top: 22px; }
+  .hb-seal { width: 38px; height: 38px; font-size: 12px; }
+  .hb-scroll { bottom: 14px; font-size: 9.5px; }
+
+  /* ---- 书架 ---- */
+  .books-section { padding: 22px 14px 10px; }
+  .section-head { margin-bottom: 14px; gap: 8px; flex-wrap: wrap; }
+  .section-head h3 { font-size: 18px; letter-spacing: 2px; }
+  .section-sub { font-size: 11px; }
+  .book-wall { gap: 12px; padding: 6px 2px 22px; min-height: 0; }
+  .book-card { flex: 0 0 108px; height: 286px; padding: 18px 8px; }
+  .book-card:nth-child(even) { margin-top: 34px; }
+  .book-card:nth-child(3n) { height: 306px; }
+  .book-card:nth-child(4n) { height: 272px; margin-top: 18px; }
+  .book-card .book-title { font-size: 17px; max-height: 210px; }
+  .book-card .book-deco { font-size: 90px; }
+
+  /* ---- 素材卡 / 检索卡 / 资料卡 ---- */
+  .mcard { padding: 13px 14px; }
+  .mcard .desc { -webkit-line-clamp: 2; min-height: 0; }
+  .src-cards { grid-template-columns: 1fr; gap: 10px; }
+  .src-card { min-height: 0; padding: 12px 14px; }
+  .org-card { padding: 13px 14px; }
+  .result-item { padding: 12px; }
+
+  /* ---- 放大查看 / 阅读卡弹层 ---- */
+  .viewer-mask, .reader-mask, .modal-mask { padding: 10px; }
+  .viewer { width: 96vw; max-height: 92dvh; border-radius: 10px; }
+  .viewer-scroll { padding: 26px 16px 20px; }
+  .vw-title { font-size: 20px; }
+  .vw-body { font-size: 14.5px; line-height: 1.95; }
+  .vw-sec p, .vw-list { font-size: 13.5px; }
+  .reader-card { width: 96vw; max-height: 92dvh; border-radius: 10px; }
+  .reader-scroll { padding: 26px 16px 20px; }
+  .rd-top { gap: 11px; margin-bottom: 12px; }
+  .rd-seal { width: 38px; height: 38px; font-size: 18px; }
+  .rd-title { font-size: 19px; }
+  .rd-body p { font-size: 14.5px; line-height: 1.95; }
+  .rd-foot { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .rd-actions { margin-left: 0; width: 100%; }
+  .rd-actions .btn { flex: 1; justify-content: center; }
+  .modal { width: 92vw; padding: 18px; }
+  .toast { left: 14px; right: 14px; bottom: 18px; text-align: center; }
+
+  /* ---- 描写替换结果 ---- */
+  .rep-doc { padding: 14px 13px 12px; }
+  .rep-doc-word { font-size: 17px; }
+  .rep-words, .rep-ol { font-size: 14px; line-height: 1.9; }
+  .rep-fav { width: 100%; justify-content: center; }
+
+  /* ---- 拆书结果 ---- */
+  .book-doc { margin: 14px auto 40px; padding: 0 12px; }
+  .doc-head { gap: 12px; padding-bottom: 14px; margin-bottom: 16px; }
+  .doc-seal { width: 52px; height: 52px; font-size: 30px; }
+  .doc-eyebrow { letter-spacing: 2px; }
+  .doc-head h2 { font-size: 24px; letter-spacing: 2px; }
+  .doc-theme { padding: 13px 14px; margin-bottom: 18px; }
+  .doc-theme p { font-size: 16px; line-height: 1.7; }
+  .doc-sec { margin-bottom: 20px; }
+  .doc-sec-h { font-size: 15.5px; letter-spacing: 1px; flex-wrap: wrap; }
+  .idea-item { padding: 10px 12px; font-size: 13px; }
+  .doc-prose { padding: 12px 13px; font-size: 13.5px; line-height: 1.9; }
+  .char-grid { grid-template-columns: 1fr; }
+  .book-doc .arc-head { padding: 11px 12px; flex-wrap: wrap; gap: 8px; }
+  .arc-name { font-size: 14px; letter-spacing: 1px; }
+  .arc-body { padding: 12px; }
+  .arc-detail, .arc-ul { font-size: 13px; }
+  .arc-row { gap: 10px; }
+  .arc-row b { flex: 0 0 72px; }
+  .doc-actions { flex-wrap: wrap; }
+  .doc-actions .btn { flex: 1; justify-content: center; }
+  .mindmap { padding: 12px; }
+  .mm-children { margin-left: 10px; padding-left: 10px; }
+  .mm-label { white-space: normal; font-size: 12px; }
+
+  /* ---- 设置页 ---- */
+  .switch-row { gap: 12px; }
+}
+
+/* 很窄的小屏（≤ 380px）再收一点 */
+@media (max-width: 380px) {
+  .hb-title { font-size: 58px; }
+  .nav-item { min-width: 50px; }
+  .nav-item .nav-cn { font-size: 12px; }
+  .page-head h2 { font-size: 19px; }
+}

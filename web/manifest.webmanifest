@@ -1,0 +1,17 @@
+{
+  "name": "文墨灵泉 · 写作素材与拆书工作台",
+  "short_name": "文墨灵泉",
+  "description": "给同人文、网文与文学创作者用的写作工作台：素材库、描写替换（替换词/替换句/代入情景）、联网搜资料、拆书分析。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0E0E0C",
+  "theme_color": "#0E0E0C",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
