@@ -1,5 +1,6 @@
 # 发布到 GitHub（生成下载链接）
 
+> **当前状态（已发布）**：仓库 https://github.com/lcx704/wenmo 已推送 `main` + 全部标签；Release **v3.2.0** 已发布（APK + Windows 安装包 + SHA256SUMS）；在线演示 **https://lcx704.github.io/wenmo/** 已上线（GitHub Pages，`gh-pages` 分支）。下文留作以后更新版本的步骤参考。
 > 目标：让别人（包括手机）能通过一个公开链接下载安装包。
 > 本仓库已准备好 **Release 文件包**：`dist/github-release/`
 > ```
