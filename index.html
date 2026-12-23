@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文墨灵泉</title>
+<meta name="theme-color" content="#0E0E0C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="文墨灵泉">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+<div class="app">
+  <!-- ===== 顶部导航（中式文化站样式） ===== -->
+  <header class="topnav">
+    <div class="brand" data-view="home">
+      <div class="seal">墨</div>
+      <div class="brand-text"><h1>文墨灵泉</h1><small>一笔一世界 · 一纸一乾坤</small></div>
+    </div>
+    <nav class="nav" id="topNav">
+      <button class="nav-item active" data-view="home"><span class="nav-cn">首页</span><span class="nav-en">Home</span></button>
+      <button class="nav-item" data-view="library"><span class="nav-cn">素材库</span><span class="nav-en">Library</span></button>
+      <button class="nav-item" data-view="replace"><span class="nav-cn">描写替换</span><span class="nav-en">Rewrite</span></button>
+      <button class="nav-item" data-view="search"><span class="nav-cn">搜资料</span><span class="nav-en">Search</span></button>
+      <button class="nav-item" data-view="books"><span class="nav-cn">拆书</span><span class="nav-en">Deconstruct</span></button>
+    </nav>
+    <div class="topnav-right">
+      <button class="icon-btn" id="globalSearchBtn" title="搜索素材">🔍</button>
+      <button class="nav-item settings-link" data-view="settings"><span class="nav-cn">设置</span></button>
+    </div>
+  </header>
+
+  <div class="content">
+    <!-- ===== 首页：交错书卡 ===== -->
+    <section class="view active" id="view-home">
+      <div class="hero-b">
+        <div class="hb-inner">
+          <div class="hb-left">
+            <h2 class="hb-title">文墨灵泉</h2>
+            <div class="hb-actions">
+              <button class="hb-btn hb-solid" id="heroStartBtn">开始拆书</button>
+              <button class="hb-btn hb-ghost" id="heroBookBtn">翻翻书架</button>
+            </div>
+          </div>
+          <div class="hb-poem">
+            <div class="hb-poem-lines"><span>文从墨里生</span><span>笔向泉边来</span></div>
+            <div class="hb-seal">灵泉</div>
+          </div>
+        </div>
+        <svg class="hb-svg" viewBox="0 0 1440 520" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="hbG1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2b2620" stop-opacity=".7"/>
+              <stop offset="1" stop-color="#0e0e0c" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="hbBlur" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="24"/></filter>
+            <filter id="hbBlur2" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
+          </defs>
+          <path filter="url(#hbBlur)" fill="url(#hbG1)" d="M-40,400 C120,330 240,380 380,330 C520,280 640,360 780,320 C920,280 1040,360 1180,320 C1300,286 1380,330 1480,300 L1480,520 L-40,520 Z"/>
+          <path filter="url(#hbBlur2)" fill="#191611" opacity=".9" d="M-40,470 C140,440 280,480 460,440 C640,400 780,470 960,440 C1120,414 1280,470 1480,430 L1480,520 L-40,520 Z"/>
+          <path fill="#0b0b09" opacity=".95" d="M-40,522 L-40,505 C180,480 360,505 560,492 C760,480 900,512 1080,498 C1250,485 1360,505 1480,492 L1480,522 Z"/>
+        </svg>
+        <div class="hb-scroll" id="hbScroll"><span class="hb-scroll-line"></span><span>向下 · 书架</span></div>
+      </div>
+      <div class="books-section">
+        <div class="section-head">
+          <span class="section-mark">❖</span>
+          <h3>经典书架</h3>
+          <span class="section-sub">点击书脊，AI 为你拆解写作思路</span>
+        </div>
+        <div class="book-wall" id="bookWall"></div>
+      </div>
+    </section>
+
+    <!-- 素材库 -->
+    <section class="view" id="view-library">
+      <div class="page-head"><span class="ph-seal">典</span><span class="ph-en">Material Library</span><h2>素材库</h2><p>神话 · 民俗 · 江湖 · 制度 · 异能 · 描写——皆在此典</p></div>
+      <div class="chips" id="catChips"></div>
+      <div class="toolbar">
+        <div class="search"><input class="input" id="matSearch" placeholder="搜索标题、内容、标签…"></div>
+        <span class="stat-line" id="matStat"></span>
+        <button class="btn btn-primary" id="matAddBtn">＋ 新增素材</button>
+      </div>
+      <div id="matList"></div>
+    </section>
+
+    <!-- 素材详情/编辑 -->
+    <section class="view" id="view-matedit">
+      <div class="page-head"><span class="ph-seal">录</span><span class="ph-en">Edit Material</span><h2>素材详情</h2><p>细录一条，归类入典</p></div>
+      <div class="card panel" style="max-width:760px">
+        <input type="hidden" id="matId">
+        <div class="two-col">
+          <div class="field"><label>标题</label><input class="input" id="matTitle" placeholder="如：宋代官制与权责矛盾"></div>
+          <div class="field"><label>分类</label><select class="select" id="matCategory">
+            <option>神话传说</option><option>民俗风情</option><option>江湖宗门</option>
+            <option>历史制度</option><option>异能设定</option><option>描写素材</option><option>写作技法</option><option>其他</option></select></div>
+        </div>
+        <div class="field"><label>标签（逗号分隔）</label><input class="input" id="matTags" placeholder="权谋,制度,矛盾"></div>
+        <div class="field"><label>内容</label><textarea class="textarea" id="matContent" style="min-height:180px" placeholder="素材正文、设定要点、可用细节…"></textarea></div>
+        <div class="field"><label>来源</label><input class="input" id="matSource" placeholder="如：内置语料 / 某网页"></div>
+        <div style="display:flex;gap:9px">
+          <button class="btn btn-primary" id="matSaveBtn">💾 保存素材</button>
+          <button class="btn btn-ghost" id="matBackBtn">返回</button>
+          <button class="btn btn-danger" id="matDeleteBtn" style="margin-left:auto">删除</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 描写替换 -->
+    <section class="view" id="view-replace">
+      <div class="page-head"><span class="ph-seal">笔</span><span class="ph-en">Rewrite · Describe</span><h2>描写替换</h2><p>一字一句，换一种笔法，便换一种气象</p></div>
+      <div class="two-col">
+        <div class="card panel">
+          <h2 class="panel-h"><span class="dot"></span>输入词条<span class="ph-num">壹 · INPUT</span></h2>
+          <div class="field"><label>原词条（每行一个，可一次多个）</label>
+            <textarea class="textarea" id="repOriginal" style="min-height:96px" placeholder="如：他愣了一下&#10;雨下得很大"></textarea></div>
+          <button class="btn btn-primary" id="repGenBtn" style="width:100%">✨ 生成替换</button>
+          <div class="hint">每个词条都按「替换词 · 替换句 · 代入情景」三部分给出：替换词 40 个以上、替换句 15 句以上、代入情景 15 条以上。无 Key 时用演示数据。</div>
+          <div class="divider"></div>
+          <h2 class="panel-h"><span class="dot" style="background:var(--cinnabar)"></span>我的收藏<span class="ph-num">叁 · SAVED</span></h2>
+          <div id="repFavList"></div>
+        </div>
+        <div class="card panel">
+          <h2 class="panel-h"><span class="dot"></span>替换结果<span class="ph-num">贰 · RESULT</span></h2>
+          <div id="repResult"><div class="empty"><div class="icon">✍️</div><h3>等待输入</h3><p>左边输入词条，AI 会按「替换词 · 替换句 · 代入情景」三部分给出替换写法。</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 联网搜资料 -->
+    <section class="view" id="view-search">
+      <div class="page-head"><span class="ph-seal">搜</span><span class="ph-en">Search & Organize</span><h2>联网搜资料</h2><p>搜天下资料，AI 为你择要整理入典</p></div>
+      <div class="card panel">
+        <div class="toolbar" style="margin-bottom:6px">
+          <div class="search" style="max-width:none"><input class="input" id="webQuery" placeholder="如：唐代科举制度、苗疆蛊术传说、宗门传承规矩…"></div>
+          <button class="btn btn-primary" id="webSearchBtn">🌐 搜索</button>
+        </div>
+        <div class="hint">需要联网搜索 Key（Tavily）；每次至少检索 15 条结果，并自动补充民俗/背景方向，让资料更全面；未配置时用内置语料演示。搜到后可让 AI 整理成资料卡入库。</div>
+      </div>
+      <div id="webResult" style="margin-top:16px"></div>
+    </section>
+
+    <!-- 拆书 -->
+    <section class="view" id="view-books">
+      <div id="booksHome">
+        <div class="page-head"><span class="ph-seal">拆</span><span class="ph-en">Deconstruct a Book</span><h2>拆书分析</h2><p>拆一部书，见其骨架，方知其所以然</p></div>
+        <div class="two-col">
+          <div class="card panel">
+            <h2 class="panel-h"><span class="dot"></span>拆一本书<span class="ph-num">壹 · INPUT</span></h2>
+            <div class="field"><label>书名 / 作品</label><input class="input" id="bkTitle" placeholder="如：庆余年"></div>
+            <div class="field"><label>作者（可选）</label><input class="input" id="bkAuthor" placeholder="如：猫腻"></div>
+            <div class="field"><label>我的笔记 / 已知设定（可选）</label><textarea class="textarea" id="bkNote" placeholder="你知道的设定、印象深的桥段、想搞清楚的问题…"></textarea></div>
+            <button class="btn btn-primary" id="bkDeconstructBtn" style="width:100%">📖 开始拆解</button>
+            <div class="hint">AI 讲解写作思路、世界观为何这样设定、各副本含义与主题关系，并生成全书思维导图。</div>
+          </div>
+          <div class="card panel">
+            <h2 class="panel-h"><span class="dot"></span>我的拆书卡<span class="ph-num">贰 · COLLECTION</span></h2>
+            <div id="bookList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 拆书结果 -->
+    <section class="view" id="view-bookdetail"><div id="bookDetail"></div></section>
+
+    <!-- 设置 -->
+    <section class="view" id="view-settings">
+      <div class="page-head"><span class="ph-seal">设</span><span class="ph-en">Settings</span><h2>设置</h2><p>配置 AI 与检索，皆存本机</p></div>
+      <div class="card panel" style="max-width:680px">
+        <h2 class="panel-h"><span class="dot"></span>AI 接口<span class="ph-num">壹 · AI</span></h2>
+        <div class="field"><label>端点（OpenAI 兼容）</label><input class="input" id="cfgAIEndpoint" placeholder="https://api.deepseek.com/v1"></div>
+        <div class="field"><label>API Key</label><input class="input" id="cfgAIKey" type="password" placeholder="sk-…"></div>
+        <div class="field"><label>模型</label><input class="input" id="cfgModel" placeholder="deepseek-chat"></div>
+        <div class="divider"></div>
+        <h2 class="panel-h"><span class="dot"></span>联网搜索接口<span class="ph-num">贰 · SEARCH</span></h2>
+        <div class="field"><label>搜索端点（Tavily 兼容）</label><input class="input" id="cfgSearchEndpoint" placeholder="https://api.tavily.com/search"></div>
+        <div class="field"><label>搜索 API Key</label><input class="input" id="cfgSearchKey" type="password" placeholder="tvly-…"></div>
+        <div class="divider"></div>
+        <div class="switch-row"><div><b style="font-size:13px">离线演示模式</b><div class="hint">无 Key 时用内置语料/预置分析演示全流程，界面标注"演示数据"</div></div><div class="switch" id="cfgDemoSwitch"></div></div>
+        <div style="display:flex;gap:9px;margin-top:18px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-primary" id="cfgSaveBtn">保存设置</button>
+          <button class="btn btn-ghost" id="cfgTestAIBtn">测试 AI</button>
+          <button class="btn btn-ghost" id="cfgTestSearchBtn">测试搜索</button>
+          <span class="hint" id="cfgStatus"></span>
+        </div>
+        <div class="divider"></div>
+        <div style="font-size:12px">示例素材　<button class="btn btn-ghost btn-sm" id="seedBtn">载入 100 条内置素材</button>
+          <div class="hint">内容为通识性概述，非受版权原文。</div></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="modal-mask" id="modalMask"><div class="modal">
+  <h3 id="modalTitle">确认</h3><p id="modalBody"></p>
+  <div class="row"><button class="btn btn-ghost" id="modalCancel">取消</button><button class="btn btn-danger" id="modalOk">确定</button></div>
+</div></div>
+
+<!-- 放大查看弹层 -->
+<div class="viewer-mask" id="viewerMask">
+  <div class="viewer">
+    <button class="viewer-close" id="viewerClose" title="关闭 (Esc)">✕</button>
+    <div class="viewer-scroll" id="viewerBody"></div>
+  </div>
+</div>
+<!-- 素材阅读卡 -->
+<div class="reader-mask" id="matReaderMask">
+  <div class="reader-card" id="matReaderCard">
+    <button class="viewer-close" id="matReaderClose" title="关闭 (Esc)">✕</button>
+    <div class="reader-scroll" id="matReaderBody"></div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="api-web.js"></script>
+<script src="ai-web.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
