@@ -1,5 +1,8 @@
 # 文墨灵泉（Writing Companion）
 
+> 在线演示（浏览器直接打开，无需安装）：https://lcx704.github.io/wenmo/
+> Android 安装包：https://github.com/lcx704/wenmo/releases/download/v3.2.0/wenmo-lingquan-android-v3.2.0.apk
+
 《数智编程技术基础及应用》个人标志性成果。面向写作人的桌面应用：把"翻书架看拆解—找设定资料—查描写替换—拆书学习"串成一个工作流。
 
 ## 界面与模块
